@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#14283a" />
+    <title>FlightLens · NYC departure reliability</title>
+    <link rel="stylesheet" href="ui/style.css" />
+    <script type="module" src="ui/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#workspace">Skip to analysis</a>
+    <header>
+      <div class="header-inner">
+        <a class="brand" href="#top" aria-label="FlightLens home"
+          ><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+            <rect x="1" y="1" width="28" height="28" rx="7" fill="#f4c384" />
+            <path d="M6 12.7 24 7l-7 17-2.7-8.6-8.3-2.7Z" fill="#213746" />
+            <path d="m14.3 15.4 7.8-6.8" fill="none" stroke="#f4c384" stroke-width="1.3" /></svg
+          >FlightLens</a
+        >
+        <nav aria-label="Main navigation">
+          <a href="#workspace">Dashboard</a><a href="#events">Event evidence</a
+          ><a href="#methods">Methods</a>
+        </nav>
+      </div>
+    </header>
+    <main id="top">
+      <section class="intro">
+        <div>
+          <p class="kicker">2024 &nbsp; / &nbsp; JFK · LGA · EWR</p>
+          <h1>NYC departure reliability</h1>
+          <p>
+            Compare what travelers experience when late arrivals, cancellations and diversions all
+            count.
+          </p>
+        </div>
+        <a class="data-link" href="https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ"
+          >BTS flight records <span aria-hidden="true">↗</span></a
+        >
+      </section>
+      <div id="load" role="status">Loading local flight records…</div>
+      <div id="workspace" hidden>
+        <section class="filters" aria-label="Shared filters">
+          <div class="filter-heading">
+            <h2>Explore a cohort</h2>
+            <button id="reset" type="button">Reset dashboard</button>
+          </div>
+          <div class="filter-grid">
+            <label>Airport<select id="airport"></select></label>
+            <label>Reporting carrier<select id="carrier"></select></label>
+            <label>Destination<select id="dest"></select></label>
+            <label>Scheduled hour<select id="hour"></select></label>
+            <label
+              >Start date<input
+                id="start"
+                type="date"
+                min="2024-01-01"
+                max="2024-12-31"
+                value="2024-01-01"
+            /></label>
+            <label
+              >End date<input
+                id="end"
+                type="date"
+                min="2024-01-01"
+                max="2024-12-31"
+                value="2024-12-31"
+            /></label>
+          </div>
+        </section>
+        <section class="stats" aria-label="Selected cohort measures" aria-live="polite">
+          <div>
+            <span>Scheduled departures</span><strong id="total">—</strong
+            ><small id="interval"></small>
+          </div>
+          <div>
+            <span>Late among completed</span><strong id="late">—</strong
+            ><small id="late-den"></small>
+          </div>
+          <div>
+            <span>Recorded disruption</span><strong id="disruption">—</strong
+            ><small id="dis-den"></small>
+          </div>
+          <div>
+            <span>90th-percentile arrival delay</span><strong id="p90">—</strong
+            ><small>Signed minutes · valid completions</small>
+          </div>
+        </section>
+        <div id="no-results" class="notice" hidden>
+          No flights match this selection. Broaden a filter or reset the dashboard.
+        </div>
+        <div class="charts">
+          <section class="card" id="ranking">
+            <div class="card-head">
+              <div>
+                <h2>Does the ranking change?</h2>
+                <p>Compare two definitions of unreliability for the same group.</p>
+              </div>
+            </div>
+            <div class="controls">
+              <label
+                >Group by
+                <select id="group">
+                  <option value="origin">Airport</option>
+                  <option value="carrier">Reporting carrier</option>
+                </select></label
+              ><label
+                >Sort by
+                <select id="sort">
+                  <option value="late">Completed late</option>
+                  <option value="disruption">Disruption</option>
+                  <option value="volume">Volume</option>
+                </select></label
+              ><button id="all-groups" type="button" hidden>Show all groups</button>
+            </div>
+            <div class="legend">
+              <span><i class="dot"></i>Late among completed</span
+              ><span><i class="diamond"></i>Recorded disruption</span>
+            </div>
+            <div id="rank-chart" class="graphic"></div>
+            <div class="rank-insight">
+              <span id="rank-insight"></span
+              ><button
+                id="january"
+                type="button"
+                title="Set the date range to January and keep the other filters"
+              >
+                Try January
+              </button>
+            </div>
+            <p class="chart-note">
+              Select a group to filter the dashboard. Full counts and outcome composition are below.
+            </p>
+            <details class="data-table" id="rank-table">
+              <summary>Ranking and outcome counts</summary>
+              <div></div>
+            </details>
+          </section>
+          <section class="card" id="timeline">
+            <div class="card-head">
+              <div>
+                <h2>When did disruptions spike?</h2>
+                <p>The full year stays visible as you narrow the date range.</p>
+              </div>
+            </div>
+            <div class="controls">
+              <label
+                >Show
+                <select id="mode">
+                  <option value="rate">Recorded disruption rate</option>
+                  <option value="relative">Difference from airport baseline (pp)</option>
+                </select></label
+              ><button id="all-dates" type="button">Full year</button>
+            </div>
+            <div
+              id="time-chart"
+              class="graphic timeline"
+              aria-label="Interactive daily timeline"
+            ></div>
+            <p id="timeline-note" class="chart-note"></p>
+            <details class="data-table" id="time-table">
+              <summary>Daily rates and airport baselines</summary>
+              <div></div>
+            </details>
+          </section>
+          <section class="card" id="timing">
+            <div class="card-head">
+              <div>
+                <h2>Which departure hours stand out?</h2>
+                <p>Months and scheduled local hours reveal recurring patterns.</p>
+              </div>
+            </div>
+            <div id="heat-chart" class="graphic"></div>
+            <p class="chart-note">
+              Select a cell to narrow to its month and hour. The date and hour controls offer the
+              same selection.
+            </p>
+            <details class="data-table" id="heat-table">
+              <summary>Month and hour counts</summary>
+              <div></div>
+            </details>
+          </section>
+          <section class="card" id="tails">
+            <div class="card-head">
+              <div>
+                <h2>How long is the delay tail?</h2>
+                <p>Compare the distribution of signed arrival delays among valid completions.</p>
+              </div>
+            </div>
+            <div class="pin-controls">
+              <button id="pinA" type="button">Pin current as A</button
+              ><button id="pinB" type="button">Pin current as B</button
+              ><button id="clear-pins" type="button">Clear pins</button>
+            </div>
+            <div id="hist-chart" class="graphic"></div>
+            <div id="cohorts"></div>
+            <details class="data-table" id="hist-table">
+              <summary>Delay bins and exact markers</summary>
+              <div></div>
+            </details>
+          </section>
+        </div>
+        <section class="card events" id="events">
+          <div class="card-head">
+            <div>
+              <h2>Investigate a spike</h2>
+              <p>Compare flight outcomes with independently documented events.</p>
+            </div>
+            <label class="event-select">Event window<select id="event"></select></label>
+          </div>
+          <div class="event-grid">
+            <div id="event-evidence" class="event-evidence"></div>
+            <div id="spike"></div>
+          </div>
+        </section>
+        <section class="card methods" id="methods">
+          <h2>How the measures work</h2>
+          <div class="method-grid">
+            <div>
+              <h3>Two denominators</h3>
+              <p>
+                Completed late counts arrivals at least 15 minutes late among non-cancelled,
+                non-diverted flights with a valid delay. Recorded disruption counts cancellations,
+                diversions and completed late arrivals among all reported scheduled departures. Each
+                record enters one outcome.
+              </p>
+            </div>
+            <div>
+              <h3>An airport-specific reference</h3>
+              <p>
+                For each airport, divide its full-year disruptions by its full-year scheduled
+                flights, with the same carrier, destination and hour filters. For a multi-airport
+                day, weight those airport rates by that day’s scheduled flights. Subtract the
+                reference from the observed rate in percentage points.
+              </p>
+            </div>
+            <div>
+              <h3>Coverage and missingness</h3>
+              <p>
+                Data cover reported 2024 U.S. domestic departures from JFK, LGA and EWR. Unknown
+                outcomes stay in the scheduled denominator. The recorded rate is a lower bound when
+                outcomes are unknown. Small groups can produce volatile rates. Airport and carrier
+                differences are descriptive.
+              </p>
+            </div>
+            <div>
+              <h3>Reading the tails</h3>
+              <p>
+                Negative minutes mean early arrival. Each row uses the same delay bins and
+                percentage scale. The first and last bars include the full tails. Median and P90 use
+                linear interpolation across the eligible flight records.
+              </p>
+            </div>
+          </div>
+          <a class="source" href="https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ"
+            >BTS field definitions ↗</a
+          >
+        </section>
+        <p class="footer">FlightLens · Tilak Bhansali · NYU Tandon School of Engineering</p>
+      </div>
+    </main>
+    <div class="tooltip" id="tooltip" hidden role="status"></div>
+    <noscript><p>Enable JavaScript to use this dashboard.</p></noscript>
+  </body>
+</html>
