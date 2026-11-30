@@ -34,7 +34,6 @@ function body(id, h, label) {
     { viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': label },
     frame
   );
-  draw('title', {}, svg, label);
   return { svg, w };
 }
 const line = (s, x1, y1, x2, y2, attrs = {}) =>
@@ -63,7 +62,7 @@ function tip(e, msg) {
     'px';
 }
 function tooltip(node, msg) {
-  draw('title', {}, node, msg);
+  node.setAttribute('aria-label', msg);
   node.addEventListener('pointermove', (e) => tip(e, msg));
   node.addEventListener('pointerleave', hideTip);
 }
