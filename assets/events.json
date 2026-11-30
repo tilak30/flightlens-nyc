@@ -1,0 +1,67 @@
+[
+  {
+    "id": "snow-ice-jan16",
+    "title": "Snow and ice at Newark and LaGuardia",
+    "start": "2024-01-16",
+    "end": "2024-01-16",
+    "airports": ["EWR", "LGA"],
+    "carriers": [],
+    "scope": "EWR and LGA inbound traffic",
+    "evidence": "FAA-confirmed airport programs",
+    "description": "FAA attributed inbound restrictions at EWR and LGA to snow and ice. Of 223 outbound cancellations at those two airports that day, carriers coded 179 as weather-related. The code identifies a broad category.",
+    "sourceLabel": "FAA advisory 032 · January 16",
+    "sourceUrl": "https://www.fly.faa.gov/adv/adv_otherdis?adv_date=01162024&advn=32&facId=ATCSCC&title=ATCSCC+ADVZY+032+DCC+01%2F16%2F2024+OPERATIONS+PLAN&titleDate=01%2F16%2F2024"
+  },
+  {
+    "id": "delta-outage-jul19",
+    "title": "Delta’s technology outage",
+    "start": "2024-07-19",
+    "end": "2024-07-23",
+    "airports": ["EWR", "JFK", "LGA"],
+    "carriers": ["DL"],
+    "scope": "Delta network · inspect DL departures",
+    "evidence": "Carrier-confirmed network disruption",
+    "description": "Delta attributed about 7,000 network-wide cancellations over five days to the July 19 CrowdStrike outage. All 289 DL cancellations at the three NYC origins in this window carry the broad air-carrier code. The records do not name the outage.",
+    "sourceLabel": "Delta Form 8-K · August 8",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/27904/000168316824005369/delta_8k.htm"
+  },
+  {
+    "id": "ny-programs-aug03",
+    "title": "Delay programs at all three airports",
+    "start": "2024-08-03",
+    "end": "2024-08-03",
+    "airports": ["EWR", "JFK", "LGA"],
+    "carriers": [],
+    "scope": "EWR, JFK and LGA inbound traffic",
+    "evidence": "FAA-confirmed airport programs",
+    "description": "FAA issued programs to manage arrivals during severe-weather operations and anticipated gate congestion. Their timing gives context for the outbound disruption rate.",
+    "sourceLabel": "FAA advisory 096 · August 3",
+    "sourceUrl": "https://www.fly.faa.gov/adv/adv_otherdis?adv_date=08032024&advn=96&facId=ATCSCC&title=ATCSCC+ADVZY+096+DCC+08%2F03%2F2024+OPERATIONS+PLAN&titleDate=08%2F03%2F2024"
+  },
+  {
+    "id": "ewr-ceilings-aug08",
+    "title": "Low cloud ceilings at Newark",
+    "start": "2024-08-08",
+    "end": "2024-08-08",
+    "airports": ["EWR"],
+    "carriers": [],
+    "scope": "EWR inbound traffic",
+    "evidence": "FAA-confirmed airport program",
+    "description": "FAA reported an active Newark ground-delay program for low ceilings, alongside regional weather associated with Tropical Storm Debby. This documents an arrival restriction at EWR.",
+    "sourceLabel": "FAA advisory 067 · August 8",
+    "sourceUrl": "https://www.fly.faa.gov/adv/adv_otherdis?adv_date=08082024&advn=67&facId=ATCSCC&title=ATCSCC+ADVZY+067+DCC+08%2F08%2F2024+OPERATIONS+PLAN&titleDate=08%2F08%2F2024"
+  },
+  {
+    "id": "jfk-lga-storms-aug18",
+    "title": "Thunderstorm ground stops at JFK and LaGuardia",
+    "start": "2024-08-18",
+    "end": "2024-08-18",
+    "airports": ["JFK", "LGA"],
+    "carriers": [],
+    "scope": "JFK and LGA inbound traffic",
+    "evidence": "FAA-confirmed airport programs",
+    "description": "At 8 p.m. EDT, FAA reported thunderstorm ground stops for flights bound for JFK and LGA. Its Newark restriction applied to United and affiliates for a different reason, gate constraints.",
+    "sourceLabel": "FAA advisory 169 · August 18",
+    "sourceUrl": "https://www.fly.faa.gov/adv/adv_otherdis?adv_date=08182024&advn=169&facId=ATCSCC&title=ATCSCC+ADVZY+169+DCC+08%2F18%2F2024+OPERATIONS+PLAN&titleDate=08%2F18%2F2024"
+  }
+]
