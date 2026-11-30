@@ -62,7 +62,7 @@ function tip(e, msg) {
     'px';
 }
 function tooltip(node, msg) {
-  node.setAttribute('aria-label', msg);
+  node.dataset.tooltip = msg;
   node.addEventListener('pointermove', (e) => tip(e, msg));
   node.addEventListener('pointerleave', hideTip);
 }
