@@ -4,14 +4,24 @@ The release was exercised in Chromium 140.0.7339.0 against a local Python HTTP s
 
 | Check | Observed behavior |
 |---|---|
-| Responsive layout | At widths of 1440, 390 and 320 CSS pixels the document fit its viewport. The four views reflowed into one column on the two smaller screens. The 320-pixel emulator found an overflowing timeline control in the first build. Capping the control width and retesting removed the 22-pixel overflow. |
+| Responsive layout | The page fit 1,440, 390 and 320 CSS pixels without horizontal scrolling. On the two phone sizes the four charts stacked vertically and shared filters opened on demand. Chart labels stayed within the SVG bounds on both phones. The 320-pixel review found the two rates legible by shape and label, time ticks readable at two-month intervals, and the open histogram ends labeled. |
 | Keyboard and touch | Tab exposed the skip link. Enter moved to the dashboard. Keyboard selection of EWR updated the cohort to 128,979 flights. Enter opened the exact-value table. Touch selection of LGA updated the cohort to 162,432 on both mobile viewports. The mobile summary control exposed the same table. |
-| Chart reading | A hollow circle and filled diamond distinguish the rates in addition to hue. Direct percentage labels show each rate to one decimal place. The outcome table supplies numerator and denominator counts. Signed histogram markers use solid and dashed lines, with medians and P90s in text. Hatch marks distinguish hours without flights. |
+| Chart reading | A hollow circle and filled diamond distinguish the rates in addition to hue. Direct percentage labels show each rate to one decimal place. The outcome table supplies numerator and denominator counts. Signed histogram markers use solid and dashed lines, with medians and P90s in text. Hatch marks distinguish in-scope hours with no scheduled flights from cells outside the filter. The raw timeline uses the same rust as the scheduled-disruption ranking. The relative timeline switches to neutral ink with a labeled percentage-point axis and a zero reference. A labeled event tick opens the source evidence. |
 | Interpretation | Newark's August 3 tooltip returned 60.0% disrupted against 24.5% expected, a +35.5 percentage-point difference. Delta's July 19–23 card separately labeled the full-window 691/886 and peak-day 174/185. |
-| Accessibility scan | axe-core 4.10.3 evaluated the WCAG 2 A/AA and 2.1 A/AA rule tags on the initial desktop and 390-pixel views. Both runs recorded 26 rule passes and zero rule violations. Automated checks leave some SVG and color judgments to a reviewer. A screen-reader session with a user remains future work. |
-| Runtime | Two local desktop loads took 571 and 633 ms from navigation through visible totals and fonts. Each run timed nine programmatic airport selections through two rendered frames. The respective medians were 50 and 52 ms. These timings include automation overhead and reflect this machine, browser, cache configuration and local serving conditions. No uncaught page errors were observed. |
+| Accessibility scan | axe-core 4.10.3 evaluated the WCAG 2 A/AA and 2.1 A/AA rule tags on the initial desktop and 390-pixel views. The desktop run recorded 27 rule passes and the phone run recorded 26. Both returned zero violations. The scanner marked color contrast and prohibited ARIA attributes for manual review. A screen-reader session with a user remains future work. |
+| Runtime | The final local desktop build took 700 ms from navigation through visible totals and fonts. Nine programmatic airport selections measured through two rendered frames took a median of 51 ms (48–65 ms). Reset took 121 ms. These timings include automation overhead and reflect this machine, browser, cache configuration and local serving conditions. No uncaught page errors were observed. |
 
-The review led to a darker input boundary, extra spacing between ranking headers, exact fractional percent-axis labels, and more space for histogram series labels. A full-window subtotal now appears beside independently documented events. The controls, event card and three screen widths were retested after those changes.
+## First screen before and after revision
+
+Measurements use the top edge of the first plotted rate marker and the January example button, in CSS pixels from the viewport top at the default scroll position. Both versions used the same Chromium instance configuration, fonts, dataset and viewport sizes. Measurements were taken after the totals and fonts loaded and two rendering frames completed.
+
+| Viewport | First rate marker, before → after | January example button, before → after |
+|---|---:|---:|
+| Desktop, 1,440 × 900 | 635 → 561 | 748 → 88 |
+| Phone, 390 × 844 | 892 → 690 | 1,028 → 175 |
+| Phone, 320 × 844 | 1,003 → 782 | 1,157 → 211 |
+
+On the 390-pixel phone, the earlier page required a scroll to reveal its first rate marker. All three airport rows are visible on the revised first screen. The compact introduction now pairs the January finding with the action that reproduces it. The filtering controls remain one disclosure away on phones. These measurements document what fits on screen. Genuine participant observations are still needed to assess whether new readers interpret the views accurately.
 
 ## Contrast checks
 
@@ -28,14 +38,3 @@ python scripts/capture_demo.py
 ```
 
 Provide `--axe /path/to/axe.min.js` to include the accessibility audit; the reviewed distribution was axe-core 4.10.3. Use `--report audit.json` for full measurement output. The script captures each chart using actual data in the running browser. Desktop images and the event drilldown are under [media](media).
-
-## Reproduce the video
-
-The walkthrough uses synthetic English narration and synchronized captions over a recording of the live interface. Install system FFmpeg with the `flite` and `subtitles` filters, then run the following commands while the local dashboard is running.
-
-```sh
-python -m playwright install chromium ffmpeg
-python scripts/record_walkthrough.py
-```
-
-The output is `deliverables/FlightLens_Demo.mp4`. The workflow visits January's denominator-dependent ranking, Newark's airport-relative spike, the documented Delta event, the heatmap and the two pinned delay distributions.

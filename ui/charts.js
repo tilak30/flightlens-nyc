@@ -1,4 +1,4 @@
-import { ISO, MONTHS, BINS, bin, eligible, disrupted, lateRate, recordedRate } from './metrics.js';
+import { ISO, MONTHS, BINS, bin, disrupted, lateRate, recordedRate, heatCellInScope } from './metrics.js';
 
 export const $ = (id) => document.getElementById(id);
 export const pct = (v) => (v === null || !Number.isFinite(v) ? '—' : (100 * v).toFixed(1) + '%');
@@ -70,7 +70,7 @@ function tooltip(node, msg) {
 function barscale(max, step = 0.1) {
   return Math.min(1, Math.max(step, Math.ceil((max - 1e-10) / step) * step));
 }
-export function rankChart(groups, group, go) {
+export function rankChart(groups, group, selection, go) {
   if (!groups.length) {
     empty('rank-chart', 'No groups in this cohort.');
     return;
@@ -83,8 +83,8 @@ export function rankChart(groups, group, go) {
     );
   const top = 24,
     bottom = top + groups.length * 29 - 4,
-    left = 36,
-    right = w - 116;
+    left = 41,
+    right = w - (w < 370 ? 99 : 116);
   const max = barscale(
     Math.max(...groups.map((g) => Math.max(lateRate(g) || 0, recordedRate(g) || 0))),
     0.1
@@ -92,10 +92,11 @@ export function rankChart(groups, group, go) {
   const X = (v) => left + ((right - left) * v) / max,
     tx = w - 70,
     tx2 = w - 2;
-  for (let i = 0; i <= 4; i++) {
-    const v = (max * i) / 4;
-    line(svg, X(v), top - 2, X(v), bottom);
-    txt(svg, X(v), bottom + 16, dec(v * 100) + '%', { 'text-anchor': 'middle' });
+  const selected = new Set(selection ? selection.split(',') : []);
+  const step = w < 370 ? Math.ceil(max * 100 / 2 / 5) * 5 : Math.max(5, Math.ceil(max * 100 / 4 / 5) * 5);
+  for (let percent = 0; percent <= Math.round(max * 100); percent += step) {
+    line(svg, X(percent / 100), top - 2, X(percent / 100), bottom);
+    txt(svg, X(percent / 100), bottom + 16, percent + '%', { 'text-anchor': 'middle' });
   }
   txt(svg, tx, 14, 'Late', { 'text-anchor': 'end' });
   txt(svg, tx2, 14, 'Disrupted', { 'text-anchor': 'end' });
@@ -104,7 +105,12 @@ export function rankChart(groups, group, go) {
       a = lateRate(g),
       b = recordedRate(g),
       x = X(b);
-    txt(svg, 0, y + 4, g.code, { fill: ink, 'font-weight': 700 });
+    const focused = selected.has(g.code);
+    if (focused) {
+      rect(svg, 0, y - 12, w, 25, { fill: '#e8f1f5', opacity: 0.72 });
+      rect(svg, 0, y - 9, 3, 18, { fill: ink });
+    }
+    txt(svg, 7, y + 4, g.code, { fill: ink, 'font-weight': focused ? 800 : 650 });
     if (a !== null) {
       line(svg, X(a), y, x, y, { stroke: '#899eaa', 'stroke-width': 2 });
     }
@@ -128,13 +134,13 @@ export function rankChart(groups, group, go) {
         pct(a) +
         ' completed late · ' +
         pct(b) +
-        ' disrupted. Select to filter.'
+        ' disrupted. ' + (focused ? 'Selected group.' : 'Select to focus this group.')
     );
     hit.addEventListener('click', () => go(g.code));
   });
 }
-export function timeChart(result, mode, events, selectDates) {
-  const height = 181,
+export function timeChart(result, mode, events, peak, selectDates) {
+  const height = 196,
     { svg, w } = body(
       'time-chart',
       height,
@@ -145,27 +151,36 @@ export function timeChart(result, mode, events, selectDates) {
     );
   const left = 41,
     right = w - 10,
-    top = 21,
-    base = height - 24;
+    top = 31,
+    base = height - 23;
   const X = (i) => left + ((right - left) * i) / (ISO.length - 1),
     value = (d) => (mode === 'relative' ? d.delta : recordedRate(d));
   const values = result.daily.map(value).filter((v) => v !== null);
-  const hi = barscale(Math.max(0.1, ...values.map(Math.abs)), 0.2),
-    lo = mode === 'relative' ? -hi : 0;
-  const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
-  for (let i = 0; i <= 4; i++) {
-    const v = lo + ((hi - lo) * i) / 4;
-    line(svg, left, Y(v), right, Y(v), {
-      stroke: v === 0 ? '#7e949f' : grid,
-      'stroke-width': v === 0 ? 1.3 : 1,
+  const relative = mode === 'relative';
+  const seriesColor = relative ? ink : copper;
+  const keyStart = w < 345 ? 5 : left;
+  line(svg, keyStart, 8, keyStart + 14, 8, { stroke: seriesColor, 'stroke-width': 2.2 });
+  txt(svg, keyStart + 19, 12, relative ? 'Baseline difference' : 'Disruption rate');
+  if (events.length) {
+    const eventKey = keyStart + (relative ? 126 : 103);
+    rect(svg, eventKey, 4, 5, 8, { rx: 1, fill: ink });
+    txt(svg, eventKey + 10, 12, 'Documented event');
+  }
+  const highest = Math.max(0, ...values);
+  const lowest = relative ? Math.min(0, ...values) : 0;
+  const span = (highest - lowest) * 100;
+  const tickPct = [5, 10, 20, 25, 50].find((n) => span <= 5 * n);
+  const hiPct = Math.max(relative ? 0 : tickPct, tickPct * Math.ceil((highest * 100 - 1e-9) / tickPct));
+  const loPct = Math.min(hiPct - tickPct, tickPct * Math.floor((lowest * 100 + 1e-9) / tickPct));
+  const Y = (v) => base - ((100 * v - loPct) / (hiPct - loPct)) * (base - top);
+  for (let pc = loPct; pc <= hiPct; pc += tickPct) {
+    const y = Y(pc / 100);
+    line(svg, left, y, right, y, {
+      stroke: pc === 0 ? '#6c818e' : grid,
+      'stroke-width': pc === 0 ? 1.5 : 1,
     });
-    txt(
-      svg,
-      left - 5,
-      Y(v) + 3,
-      mode === 'relative' ? (v > 0 ? '+' : '') + Math.round(v * 100) : Math.round(v * 100) + '%',
-      { 'text-anchor': 'end' }
-    );
+    const label = relative ? (pc > 0 ? '+' : '') + pc + ' pp' : pc + '%';
+    txt(svg, left - 5, y + 3, label, { 'text-anchor': 'end' });
   }
   let path = '',
     inRun = false;
@@ -176,13 +191,13 @@ export function timeChart(result, mode, events, selectDates) {
       return;
     }
     if (!inRun && (i === 365 || value(result.daily[i + 1]) === null))
-      draw('circle', { cx: X(i), cy: Y(v), r: 2, fill: blue }, svg);
+      draw('circle', { cx: X(i), cy: Y(v), r: 2, fill: seriesColor }, svg);
     path += (inRun ? ' L' : ' M') + X(i).toFixed(2) + ' ' + Y(v).toFixed(2);
     inRun = true;
   });
   draw(
     'path',
-    { d: path, fill: 'none', stroke: blue, 'stroke-width': 1.7, 'stroke-linejoin': 'round' },
+    { d: path, fill: 'none', stroke: seriesColor, 'stroke-width': 1.7, 'stroke-linejoin': 'round' },
     svg
   );
   const step = w < 450 ? 2 : 1;
@@ -196,7 +211,7 @@ export function timeChart(result, mode, events, selectDates) {
   if (result.start > 0)
     rect(svg, left, top, Math.max(0, X(result.start) - halfDay - left), base - top, {
       fill: '#e4e9eb',
-      opacity: 0.72,
+      opacity: 0.43,
     });
   if (result.end < 365)
     rect(
@@ -205,7 +220,7 @@ export function timeChart(result, mode, events, selectDates) {
       top,
       Math.max(0, right - X(result.end) - halfDay),
       base - top,
-      { fill: '#e4e9eb', opacity: 0.72 }
+      { fill: '#e4e9eb', opacity: 0.43 }
     );
   if (result.start > 0 || result.end < 365) {
     line(svg, X(result.start), top, X(result.start), base, {
@@ -217,6 +232,17 @@ export function timeChart(result, mode, events, selectDates) {
         stroke: ink,
         'stroke-dasharray': '3 2',
       });
+  }
+  if (peak !== null) {
+    const peakX = X(peak), peakY = Y(value(result.daily[peak]));
+    const anchor = peakX < (left + right) / 2 ? 'start' : 'end';
+    const xLabel = peakX + (anchor === 'start' ? 6 : -6);
+    const labelY = peakY < top + 15 ? peakY + 17 : peakY - 9;
+    draw('circle', { cx: peakX, cy: peakY, r: 4.2, fill: seriesColor, stroke: 'white', 'stroke-width': 1.7 }, svg);
+    txt(svg, xLabel, labelY, dayLabel(ISO[peak]), {
+      'text-anchor': anchor, 'font-weight': 700, fill: ink,
+      stroke: 'white', 'stroke-width': 3, 'paint-order':'stroke',
+    });
   }
   const hoverLine = line(svg, left, top, left, base, {
     stroke: ink,
@@ -292,21 +318,22 @@ export function timeChart(result, mode, events, selectDates) {
       x2 = X(ISO.indexOf(event.end));
     const mark = rect(svg, x - 2, top - 10, Math.max(4, x2 - x + 4), 8, {
       rx: 1,
-      fill: copper,
+      fill: ink,
       class: 'svg-hit',
     });
     tooltip(mark, dayLabel(event.start) + ' · ' + event.title + '. Select event.');
     mark.addEventListener('click', () => {
       $('event').value = event.id;
       $('event').dispatchEvent(new Event('change'));
+      $('event').focus();
     });
   }
 }
 // Stable rate thresholds retain detail in the typical 0–40% range across selections.
 const thresholds = [0, 0.1, 0.2, 0.3, 0.4, 0.6];
 const shades = ['#eaf3f1', '#c9e2e1', '#9bc9cd', '#68a9b5', '#367f95', '#114b64'];
-export function heatChart(cells, selectCell) {
-  const h = 237,
+export function heatChart(cells, filter, selectCell) {
+  const h = 245,
     { svg, w } = body(
       'heat-chart',
       h,
@@ -332,8 +359,9 @@ export function heatChart(cells, selectCell) {
     const p = recordedRate(c),
       hour = i % 24,
       month = Math.floor(i / 24);
+    const inScope = heatCellInScope(month, hour, filter);
     const cell = rect(svg, left + cw * hour, top + rh * month, cw - 0.9, rh - 0.8, {
-      fill: p === null ? 'url(#no-service)' : shades[thresholds.findLastIndex((t) => p >= t)],
+      fill: !inScope ? '#e4e7e9' : p === null ? 'url(#no-service)' : shades[thresholds.findLastIndex((t) => p >= t)],
       class: c.n ? 'svg-hit' : '',
     });
     tooltip(
@@ -342,12 +370,13 @@ export function heatChart(cells, selectCell) {
         ' · ' +
         String(hour).padStart(2, '0') +
         ':00–:59 · ' +
+        (!inScope ? 'Outside the selected dates or hour.' : !c.n ? 'No scheduled flights.' :
         pct(p) +
         ' disrupted (' +
         fmt(disrupted(c)) +
         '/' +
         fmt(c.n) +
-        ')'
+        ')')
     );
     if (c.n)
       cell.addEventListener('click', () => {
@@ -355,26 +384,29 @@ export function heatChart(cells, selectCell) {
         selectCell(month, hour);
       });
   });
-  const ly = top + 12 * rh + 9,
-    bw = Math.min((w - left - 87) / 6, 45);
+  const ly = top + 12 * rh + 7;
+  const bw = Math.min((w - left - 15) / 6, 53);
   shades.forEach((v, i) => {
-    rect(svg, left + bw * i, ly, bw, 8, { fill: v });
-    txt(svg, left + bw * i, ly + 21, i === 5 ? '60–100%' : thresholds[i] * 100 + '%', {
+    rect(svg, left + bw * i, ly, bw, 7, { fill: v });
+    txt(svg, left + bw * i, ly + 19, i === 5 ? '60–100%' : thresholds[i] * 100 + '%', {
       'font-size': 10,
     });
   });
-  const nx = left + 6 * bw + 17;
-  rect(svg, nx, ly, 11, 9, { fill: 'url(#no-service)', stroke: grid });
-  const far = nx + 15;
-  txt(svg, far, ly + 8, w < 380 ? 'No data' : 'No flights', { 'font-size': 10 });
+  const keyY = ly + 26;
+  rect(svg, left, keyY, 12, 9, { fill: 'url(#no-service)', stroke: grid });
+  txt(svg, left + 17, keyY + 9, 'No flights', { 'font-size': 11 });
+  if (filter.start > ISO[0] || filter.end < ISO.at(-1) || filter.hour !== '') {
+    rect(svg, left + 90, keyY, 12, 9, { fill: '#e4e7e9', stroke: grid });
+    txt(svg, left + 107, keyY + 9, 'Outside selection', { 'font-size': 11 });
+  }
 }
 export function histChart(series) {
   if (series.every((s) => !s.hist.n)) {
     empty('hist-chart', 'No completed flights with valid arrival delay for these cohorts.');
     return;
   }
-  const rowHeight = 76,
-    h = 30 + rowHeight * series.length + 27;
+  const rowHeight = 99,
+    h = rowHeight * series.length + 33;
   const { svg, w } = body(
     'hist-chart',
     h,
@@ -383,8 +415,8 @@ export function histChart(series) {
   const left = 39,
     right = w - 7,
     bw = (right - left) / BINS.length,
-    top = 16,
-    barH = 51;
+    top = 24,
+    barH = 64;
   const peak = Math.max(
     ...series.flatMap((s) => s.hist.bins.map((v) => (s.hist.n ? v / s.hist.n : 0)))
   );
@@ -397,8 +429,15 @@ export function histChart(series) {
   series.forEach((s, j) => {
     const y = top + j * rowHeight,
       base = y + barH,
-      color = s.key === 'B' ? copper : blue;
-    txt(svg, left, y - 4, s.key, { fill: color, 'font-size': 11, 'font-weight': 750 });
+      color = blue;
+    const cohort = s.name.split(' · ')[0];
+    const header = s.key === 'Now' ? (w < 375 ? 'Current' : 'Current selection') : s.key + ' · ' + cohort;
+    txt(svg, left, y - 8, header, { fill: ink, 'font-size': 11, 'font-weight': 750 });
+    if (s.hist.n) {
+      txt(svg, right, y - 8, 'Median ' + signed(s.hist.median) + '  ·  P90 ' + signed(s.hist.p90) + ' min', {
+        'text-anchor':'end', fill: ink, 'font-size': 11,
+      });
+    }
     [0, ymax].forEach((v) => {
       const yy = base - (barH * v) / ymax;
       line(svg, left, yy, right, yy);
@@ -411,9 +450,15 @@ export function histChart(series) {
       txt(svg, left + 10, y + 30, 'No eligible completions');
       return;
     }
+    // The first and last categories pool unbounded ranges. Separate them visually
+    // from the contiguous 15-minute bins while keeping their percentages comparable.
+    for (const boundary of [1, BINS.length - 1]) {
+      line(svg, X(boundary), y, X(boundary), base, { stroke: grid, 'stroke-width': 1.2 });
+    }
     s.hist.bins.forEach((n, i) => {
       const height = ((n / s.hist.n) * barH) / ymax;
-      const b = rect(svg, X(i) + 0.6, base - height, Math.max(1, bw - 1.2), height, {
+      const pad = i === 0 || i === BINS.length - 1 ? Math.min(4, bw / 4) : 0.6;
+      const b = rect(svg, X(i) + pad, base - height, Math.max(1, bw - 2 * pad), height, {
         fill: color,
         opacity: 0.84,
       });

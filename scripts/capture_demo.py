@@ -89,6 +89,8 @@ def view_width(page: Page) -> dict:
     return page.evaluate("""() => ({
       viewport: window.innerWidth,
       document: document.documentElement.scrollWidth,
+      first_rank_mark_top: Math.round(document.querySelector('#rank-chart svg circle').getBoundingClientRect().top),
+      january_action_top: Math.round(document.querySelector('#january').getBoundingClientRect().top),
       cards: [...document.querySelectorAll('.card')].map(card => ({
         id: card.id, width: Math.round(card.getBoundingClientRect().width)
       }))
@@ -119,8 +121,10 @@ def screenshot_workflow(page: Page, output: Path) -> None:
     tip = page.locator("#tooltip")
     tip.wait_for(state="visible")
     assert "+35.5 pp" in tip.inner_text(), tip.inner_text()
-    card.screenshot(path=output / "timeline-normalized.png", animations="disabled")
+    assert "+35.5 pp" in page.locator("#timeline-readout").inner_text()
     page.mouse.move(1, 1)
+    tip.wait_for(state="hidden")
+    card.screenshot(path=output / "timeline-normalized.png", animations="disabled")
 
     reset(page)
     select(page, "carrier", "DL")
@@ -204,6 +208,9 @@ def inspect_browser(browser, url: str, output: Path, axe: Path | None) -> dict:
         assert report["viewports"][key]["document"] == width, report["viewports"][key]
         if width == 390 and axe:
             report["mobile_axe"] = audit_accessibility(page, axe)
+        filter_panel = page.locator("#filter-panel")
+        assert not filter_panel.evaluate("element => element.open")
+        filter_panel.locator("summary").tap()
         select(page, "airport", "LGA")
         expect_total(page, "162,432")
         page.locator("#rank-table > summary").tap()

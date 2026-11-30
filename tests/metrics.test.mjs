@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {analyze, bin, eligible, lateRate, parseFlights, recordedRate} from '../ui/metrics.js';
+import {analyze, bin, eligible, lateRate, parseFlights, recordedRate, peakIndex, heatCellInScope} from '../ui/metrics.js';
 
 // Deliberately small artificial *test fixture*. The application uses real BTS data.
 const header = 'date,origin,carrier,dest,hour,delay,outcome,cancel_code';
@@ -64,4 +64,34 @@ test('zero scheduled and zero eligible are represented separately', () => {
   const empty = analyze(records, {...all, hour:'0'}, 'origin');
   assert.equal(recordedRate(empty.total), null);
   assert.equal(empty.daily[0].expected, null);
+});
+
+test('group selection retains rank peers while other views follow the selected cohort', () => {
+  const ewr = analyze(records, {...all, origin:'EWR'}, 'origin');
+  assert.deepEqual(ewr.groups.map(g => [g.code,g.n]), [['EWR',4],['LGA',4]]);
+  assert.equal(ewr.total.n, 4);
+  const ua = analyze(records, {...all, carrier:'UA'}, 'carrier');
+  assert.deepEqual(ua.groups.map(g => [g.code,g.n]), [['UA',4],['AA',4]]);
+  assert.equal(ua.total.n, 4);
+  const restricted = analyze(records, {...all, origin:'EWR', carrier:'UA', end:'2024-01-01'}, 'origin');
+  assert.deepEqual(restricted.groups.map(g => [g.code,g.n]), [['EWR',3]]);
+});
+
+test('raw and above-baseline peaks can fall on different days', () => {
+  const daily = [
+    {n:10, outcomes:[4,6,0,0,0], delta:.2},
+    {n:10, outcomes:[5,5,0,0,0], delta:.4},
+    {n:0, outcomes:[0,0,0,0,0], delta:null},
+  ];
+  assert.equal(peakIndex({daily,start:0,end:2}), 0);
+  assert.equal(peakIndex({daily,start:0,end:2}, true), 1);
+  assert.equal(peakIndex({daily,start:2,end:2}, true), null);
+});
+
+test('month/hour cells outside filters are distinct from in-scope empty cells', () => {
+  const range = {...all,start:'2024-01-25',end:'2024-02-03',hour:'0'};
+  assert.equal(heatCellInScope(0,0,range), true);
+  assert.equal(heatCellInScope(1,0,range), true);
+  assert.equal(heatCellInScope(2,0,range), false);
+  assert.equal(heatCellInScope(1,1,range), false);
 });

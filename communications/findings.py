@@ -41,12 +41,21 @@ def get_findings():
               seven_pm=select(lambda r:r["hour"]=="19"),
               destinations=len({r["dest"] for r in rows}),carriers=len({r["carrier"] for r in rows}),
               service_days=len({r["date"] for r in rows}))
+    data["jan_excluding_16"] = {
+        airport: select(lambda r: r["origin"] == airport and r["date"].startswith("2024-01")
+                        and r["date"] != "2024-01-16")
+        for airport in AIRPORTS
+    }
     data["ord"]={a:select(lambda r:r["origin"]==a and r["dest"]=="ORD") for a in ("EWR","LGA")}
     data["jan16_weather_cancellations"]=sum(r["date"]=="2024-01-16" and r["outcome"]=="cancelled" and r["cancel_code"]=="B" for r in rows)
     window=[r for r in rows if r["date"]=="2024-01-16" and r["origin"] in {"EWR","LGA"}]
     data["jan16_ewr_lga"]=summarize(window)
     data["jan16_ewr_lga_weather_cancellations"]=sum(r["outcome"]=="cancelled" and r["cancel_code"]=="B" for r in window)
     data["july19_carrier_cancellations"]=sum(r["date"]=="2024-07-19" and r["outcome"]=="cancelled" and r["cancel_code"]=="A" for r in rows)
+    data["dl_window_carrier_cancellations"] = sum(
+        r["carrier"] == "DL" and "2024-07-19" <= r["date"] <= "2024-07-23"
+        and r["outcome"] == "cancelled" and r["cancel_code"] == "A" for r in rows
+    )
     data["national"]=sum(m["national_rows"] for m in json.loads((ROOT/"data/manifest.json").read_text())["months"])
     return data
 

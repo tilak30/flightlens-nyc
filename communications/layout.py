@@ -4,6 +4,7 @@ from xml.sax.saxutils import escape
 
 from PIL import Image
 from reportlab.lib.colors import HexColor
+from reportlab.lib.utils import ImageReader
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
@@ -80,12 +81,20 @@ class Sheet:
         p.drawOn(self.c, x, self.h-bottom)
         return bottom
 
-    def image(self, path, x, top, w, h):
-        with Image.open(path) as im:
-            iw, ih = im.size
-        scale = min(w/iw, h/ih)
-        dw, dh = iw*scale, ih*scale
-        self.c.drawImage(str(path), x+(w-dw)/2, self.h-top-dh, dw, dh, mask="auto")
+    def image(self, path, x, top, w, h, crop=None):
+        """Place a screenshot, optionally cropping it to a normalized plot region."""
+        with Image.open(path) as original:
+            source = original
+            if crop is not None:
+                x0, y0, x1, y1 = crop
+                width, height = original.size
+                source = original.crop((round(x0 * width), round(y0 * height),
+                                        round(x1 * width), round(y1 * height)))
+            iw, ih = source.size
+            scale = min(w/iw, h/ih)
+            dw, dh = iw*scale, ih*scale
+            self.c.drawImage(ImageReader(source), x+(w-dw)/2, self.h-top-dh,
+                             dw, dh, mask="auto")
         return top+dh
 
     def table(self, x, top, widths, rows, size=9.5, head_size=8.6, lead=None,

@@ -116,9 +116,13 @@ def check(page, database):
         observed = sum(int(row[index].replace(",", "")) for row in counts)
         assert observed == expected["eligible"], (observed, expected["eligible"], counts)
     print("PASS  Two ORD cohort P90s, eligible counts and sums of all histogram bins match.")
-    page.click("#reset")
-    verify_summary(page, measures(database))
+    # The example must restore its advertised airport, date and destination scope
+    # even after the reader has focused a route and pinned both distributions.
     page.click("#january")
+    assert page.locator("#ranking").evaluate("node => document.activeElement === node")
+    assert page.locator("#dest").input_value() == ""
+    assert page.locator("#airport").input_value() == ""
+    assert page.locator("#clear-pins").is_disabled()
     assert "EWR moves from rank 1 to 3" in page.locator("#rank-insight").inner_text()
     verify_summary(page, measures(database, "date <= '2024-01-31'"))
     page.select_option("#group", "carrier")
@@ -135,6 +139,15 @@ def check(page, database):
         close_enough("rank disrupted", values[-1], expected["disruption"])
     page.locator("#rank-chart rect.svg-hit").filter(has_text="EWR").click()
     verify_summary(page, measures(database, "origin='EWR' AND date <= '2024-01-31'"))
+    peers = table(page, "rank-table").all()
+    assert [cells(row)[0] for row in peers] == ["LGA", "JFK", "EWR"]
+    assert "Selected group" in page.locator("#rank-chart rect.svg-hit").filter(has_text="EWR").text_content()
+    close_enough("peer (LGA) scheduled", cells(peers[0])[1],
+                 measures(database, "origin='LGA' AND date <= '2024-01-31'")["total"])
+    january_midnight = page.locator("#heat-chart rect title").filter(has_text="Jan · 00:00")
+    february_midnight = page.locator("#heat-chart rect title").filter(has_text="Feb · 00:00")
+    assert "No scheduled flights" in january_midnight.text_content()
+    assert "Outside" in february_midnight.text_content()
     page.click("#all-groups")
     assert page.locator("#airport").input_value() == ""
     verify_summary(page, measures(database, "date <= '2024-01-31'"))
@@ -194,6 +207,18 @@ def check(page, database):
     verify_summary(page, measures(database))
     assert not page.locator("#no-results").is_visible()
     print("PASS  Empty-cohort rates and P90 are missing; Reset restores all records.")
+
+    # The raw and reference-relative maxima differ in this actual filtered cohort.
+    page.select_option("#dest", "CLT")
+    set_date(page, "#start", "2024-02-01")
+    set_date(page, "#end", "2024-02-29")
+    text = page.locator("#timeline-readout").inner_text()
+    assert "Feb 17" in text and "17/28" in text, text
+    page.select_option("#mode", "relative")
+    text = page.locator("#timeline-readout").inner_text()
+    assert "Feb 13" in text and "20/33" in text and "+38.2 pp" in text, text
+    print("PASS  February Charlotte flights have different raw and baseline-relative peak days.")
+
 
 
 def main():

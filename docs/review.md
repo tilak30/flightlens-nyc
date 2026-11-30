@@ -17,7 +17,7 @@ With Node 22.12 or later, run the browser calculation tests directly. Their smal
 node --test tests/metrics.test.mjs
 ```
 
-Four numerical tests verify the two distinct denominators, both open-ended bins, the boundary at 15 minutes, percentile interpolation, conditional null values, daily volume weighting and the fixed full-year reference when dates are narrowed.
+Seven numerical tests verify the two distinct denominators, both open-ended bins, the boundary at 15 minutes, percentile interpolation, conditional null values, daily volume weighting, the fixed full-year reference when dates are narrowed, peer rankings under focus, mode-specific daily maxima and the difference between excluded and empty heatmap cells.
 
 ## Browser regression
 
@@ -33,12 +33,13 @@ python tests/check_dashboard.py
 |---|---|
 | Open the dashboard | 414,759 scheduled, 404,350 valid completions, 20.3% late among eligible, 22.3% disrupted among scheduled and P90 +48 minutes. |
 | Pin Newark and LaGuardia flights to ORD | The displayed P90s are +64 and +52 minutes. Every histogram-bin count sums to its own cohort denominator (5,942 and 10,697). |
-| Open the January example, sort airports, select Newark, show all peers, then narrow to January 16 | Exact table counts/rates and all 366 daily context rows agree. The ranking message correctly identifies Newark's shift from 1st to 3rd. On January 16 its full-year reference remains 24.5%; its rate is 91.2%, a difference of +66.7 percentage points. |
+| Open the January example from the pinned ORD comparison, sort airports, focus Newark, clear group selection, then narrow to January 16 | January clears ORD and the pins and transfers keyboard focus to the ranking. Focusing EWR preserves the ranking’s three peer rows while the other views narrow. The LGA peer counts, selected totals and all 366 daily context rows match SQLite. The ranking identifies Newark's shift from 1st to 3rd. On January 16 its full-year reference remains 24.5%; its rate is 91.2%, a difference of +66.7 percentage points. |
 | Select a carrier event, then an airport event | The Delta event selects reporting carrier DL and July 19–23 and exposes the SEC filing. January 16 selects EWR and LGA. Its daily reference matches independently weighted airport rates, and 179 of 223 cancellations have BTS weather codes. |
-| Select the January 07:00 heatmap cell and brush the timeline | The hour/month update applies to the totals. A pointer drag selects a contiguous date interval whose totals, both rates and P90 match SQL. |
+| Select the January 07:00 heatmap cell and brush the timeline | The January filter distinguishes an in-scope 00:00 cell with zero flights from excluded February. The 07:00 cell applies its month and hour to totals. A pointer drag selects a contiguous date interval whose totals, both rates and P90 match SQL. |
 | Select LGA departures to HNL, then reset | The empty selection yields zero scheduled and undefined rates/P90. Reset restores the full inventory and removes the empty-state message. |
+| Compare recorded and airport-adjusted peak days for February flights to Charlotte | Switching modes moves the highlighted day from February 17 (17/28, 60.7% disrupted) to February 13 (20/33, 60.6% disrupted, +38.2 percentage points above its airport-weighted reference). The independent aggregate selects the same two days. |
 
-The independent run passed all six workflows and recorded no page-level JavaScript exceptions. The automated suite tests a fixed dataset and specified paths; general user learnability requires observations from participants.
+The independent run passed all seven workflows and recorded no page-level JavaScript exceptions. The automated suite tests a fixed dataset and specified paths; general user learnability requires observations from participants.
 
 An additional clean-directory startup check copied only the application, UI assets and bundled data. The Python server started with third-party package loading disabled (`python -I -S app.py`) from outside that directory. Chromium loaded the 414,759 records and all four charts while its network policy allowed only the local server.
 

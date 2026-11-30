@@ -138,22 +138,21 @@ export function analyze(rows, filter, group) {
   for (let i = 0; i < rows.length; i++) {
     const a = rows.origin[i],
       h = rows.hour[i];
-    if (
-      (airportCodes && !airportCodes.has(a)) ||
-      (carrier !== -1 && rows.carrier[i] !== carrier) ||
-      (dest !== -1 && rows.dest[i] !== dest) ||
-      (hour !== -1 && h !== hour)
-    )
-      continue;
-    const day = rows.day[i],
-      oc = rows.outcome[i],
-      reason = rows.reason[i];
+    if ((dest !== -1 && rows.dest[i] !== dest) || (hour !== -1 && h !== hour)) continue;
+    const airportMatches = !airportCodes || airportCodes.has(a);
+    const carrierMatches = carrier === -1 || rows.carrier[i] === carrier;
+    const day = rows.day[i], oc = rows.outcome[i], reason = rows.reason[i];
+    const inDateRange = day >= start && day <= end;
+
+    // Keep peer rows visible when a reader selects the dimension shown in the ranking.
+    const peerMatches = group === 'origin' ? carrierMatches : airportMatches;
+    if (inDateRange && peerMatches) add(groups[rows[group][i]], oc, reason);
+    if (!airportMatches || !carrierMatches) continue;
     add(byAirport[a], oc, reason);
     add(daily[day], oc, reason);
     daily[day].weights[a]++;
-    if (day < start || day > end) continue;
+    if (!inDateRange) continue;
     add(heat[MONTH[day] * 24 + h], oc, reason);
-    add(groups[rows[group][i]], oc, reason);
     add(total, oc, reason);
     if (oc <= 1) {
       const d = rows.delay[i];
@@ -174,4 +173,24 @@ export function analyze(rows, filter, group) {
     .map(([code, i]) => ({ code, ...groups[i] }))
     .filter((c) => c.n);
   return { total, daily, heat, groups: groupRows, byAirport, hist, start, end };
+}
+
+/** The earliest highest observed value is used if several days tie. */
+export function peakIndex(result, relative = false) {
+  let peak = null;
+  for (let i = result.start; i <= result.end; i++) {
+    const day = result.daily[i];
+    if (!day.n) continue;
+    const higher = peak === null || (relative
+      ? day.delta > result.daily[peak].delta + 1e-12
+      : disrupted(day) * result.daily[peak].n > disrupted(result.daily[peak]) * day.n);
+    if (higher) peak = i;
+  }
+  return peak;
+}
+
+export function heatCellInScope(month, hour, filter) {
+  const from = Number(filter.start.slice(5, 7)) - 1;
+  const to = Number(filter.end.slice(5, 7)) - 1;
+  return month >= from && month <= to && (filter.hour === '' || Number(filter.hour) === hour);
 }

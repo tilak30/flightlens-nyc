@@ -8,6 +8,8 @@ import {
   disrupted,
   recordedRate,
   lateRate,
+  peakIndex,
+  heatCellInScope,
 } from './metrics.js';
 import {
   $,
@@ -122,27 +124,31 @@ function renderCohorts() {
     );
     box.append(p);
   }
-  box.append(
-    el('p', 'Solid marker = median. Dashed marker = P90. Dotted line = zero minutes.', 'chart-note')
-  );
-  if (pins.A && pins.B)
-    box.append(el('p', 'Both cohorts are pinned. Re-pin either slot to update it.', 'chart-note'));
+  box.append(el('p', 'Solid = median · dashed = P90 · dotted = zero. Outer bars pool all delays below −60 or at least +180 minutes.', 'chart-note'));
+  if (pins.A && pins.B) {
+    const a = pins.A.hist.p90, b = pins.B.hist.p90;
+    const comparison = a === null || b === null ? 'A P90 comparison needs eligible flights in both cohorts.'
+      : a === b ? 'The two pinned cohorts have the same P90.'
+      : 'P90 is ' + dec(Math.abs(a - b)) + ' min later for cohort ' + (a > b ? 'A' : 'B') + '.';
+    box.append(el('p', comparison + ' Re-pin a cohort to update it.', 'chart-note'));
+  }
   $('clear-pins').disabled = !pins.A && !pins.B;
 }
 function renderCharts() {
   const f = filter();
   ordered = sortGroup(result.groups);
-  rankChart(ordered, $('group').value, (code) => {
+  const dimension = $('group').value;
+  const selectedGroups = dimension === 'origin' ? f.origin : f.carrier;
+  rankChart(ordered, dimension, selectedGroups, (code) => {
     const field = $('group').value === 'origin' ? 'airport' : 'carrier';
     $(field).value = code;
     $(field).dispatchEvent(new Event('change'));
   });
-  const dimension = $('group').value;
-  $('all-groups').hidden = !(dimension === 'origin' ? f.origin : f.carrier);
+  $('all-groups').hidden = !selectedGroups;
   const comparable = ordered.filter((g) => eligible(g));
   const insight = $('rank-insight');
   if (comparable.length < 2) {
-    insight.textContent = 'Select at least two eligible groups for a ranking comparison.';
+    insight.textContent = 'These filters leave fewer than two groups with eligible completions.';
   } else {
     const rank = (group, measure) =>
       1 + comparable.filter((g) => measure(g) < measure(group)).length;
@@ -169,20 +175,32 @@ function renderCharts() {
           shift.b +
           ' when cancellations and diversions count.';
   }
-  $('january').hidden = f.start === '2024-01-01' && f.end === '2024-01-31';
+  const relative = $('mode').value === 'relative';
+  const peak = peakIndex(result, relative);
   timeChart(
     result,
     $('mode').value,
     events.filter((e) => applicable(e, f)),
+    peak,
     setDates
   );
-  const relative = $('mode').value === 'relative';
+  const readout = $('timeline-readout');
+  clear(readout);
+  if (peak !== null) {
+    const d = result.daily[peak];
+    const scope = result.start === result.end ? 'Selected day' : relative ? 'Largest difference' : 'Highest rate';
+    readout.append(
+      el('strong', scope + ' · ' + dayLabel(ISO[peak]) + '. '),
+      document.createTextNode(pct(recordedRate(d)) + ' disrupted (' + fmt(disrupted(d)) + '/' + fmt(d.n) +
+        '), against a ' + pct(d.expected) + ' baseline (' + pp(d.delta) + ').')
+    );
+  } else {
+    readout.textContent = 'No scheduled flights in the selected dates.';
+  }
   $('timeline-note').textContent =
-    (relative
-      ? 'Percentage points above or below the full-year airport baseline, weighted by each day’s airport mix. '
-      : 'Daily disrupted flights as a share of scheduled departures. ') +
-    'Drag across dates or use the date fields. Rust ticks open documented events.';
-  heatChart(result.heat, (m, h) => {
+    (relative ? 'Zero marks the airport baseline. ' : '') +
+    'Drag to filter dates. Event marks open the source and apply its airport, carrier and dates.';
+  heatChart(result.heat, f, (m, h) => {
     $('hour').value = String(h);
     const prefix = '2024-' + String(m + 1).padStart(2, '0');
     const lo = ISO.find((v) => v.startsWith(prefix)),
@@ -201,15 +219,9 @@ function renderCharts() {
 function showEvidence() {
   const pick = events.find((e) => e.id === selectedEvent),
     f = filter();
-  let peakDay = null,
-    peak = null;
-  for (let i = result.start; i <= result.end; i++) {
-    const c = result.daily[i];
-    if (c.n && (!peak || disrupted(c) * peak.n > disrupted(peak) * c.n)) {
-      peak = c;
-      peakDay = ISO[i];
-    }
-  }
+  const peak = peakIndex(result);
+  const day = peak === null ? null : result.daily[peak];
+  const peakDay = peak === null ? null : ISO[peak];
   const matching = pick
     ? [pick]
     : events.filter((e) => applicable(e, f) && peakDay >= e.start && peakDay <= e.end);
@@ -222,7 +234,7 @@ function showEvidence() {
       el('h3', 'Evidence for this selection'),
       el(
         'p',
-        peak
+        day
           ? 'No curated event covers this peak day and selected group. Select a documented window above to inspect its scope.'
           : 'Choose a documented window above to inspect an event and its source.'
       )
@@ -257,7 +269,7 @@ function showEvidence() {
     link.rel = 'noreferrer';
     evidence.append(link);
   }
-  if (!peak) {
+  if (!day) {
     spike.append(
       el('h3', 'Peak day in selection'),
       el('p', 'No daily observations in this selection.')
@@ -266,31 +278,31 @@ function showEvidence() {
   }
   spike.append(
     el('h3', 'Highest daily disruption share · ' + dayLabel(peakDay)),
-    el('div', pct(recordedRate(peak)), 'peak-num'),
+    el('div', pct(recordedRate(day)), 'peak-num'),
     el(
       'p',
-      fmt(disrupted(peak)) +
+      fmt(disrupted(day)) +
         ' of ' +
-        fmt(peak.n) +
+        fmt(day.n) +
         ' scheduled · ' +
-        pp(peak.delta) +
+        pp(day.delta) +
         ' versus the airport baseline.'
     ),
     el(
       'p',
-      fmt(peak.outcomes[1]) +
+      fmt(day.outcomes[1]) +
         ' late · ' +
-        fmt(peak.outcomes[2]) +
+        fmt(day.outcomes[2]) +
         ' cancelled · ' +
-        fmt(peak.outcomes[3]) +
+        fmt(day.outcomes[3]) +
         ' diverted · ' +
-        fmt(peak.outcomes[4]) +
+        fmt(day.outcomes[4]) +
         ' unknown.'
     )
   );
-  if (peak.outcomes[2]) {
+  if (day.outcomes[2]) {
     const codes = ['unspecified', 'carrier', 'weather', 'National Airspace System', 'security'];
-    const reasons = peak.reasons.flatMap((n, i) => (n ? [fmt(n) + ' ' + codes[i]] : []));
+    const reasons = day.reasons.flatMap((n, i) => (n ? [fmt(n) + ' ' + codes[i]] : []));
     spike.append(el('p', 'BTS cancellation codes for this day: ' + reasons.join(', ') + '.'));
   }
   spike.append(
@@ -299,6 +311,9 @@ function showEvidence() {
 }
 function renderTable(id) {
   if (id === 'rank-table') {
+    const f = filter();
+    const selected = $('group').value === 'origin' ? f.origin : f.carrier;
+    const peers = selected ? 'Focused on ' + selected.replaceAll(',', ' + ') + '; showing peer groups with the same other filters. ' : '';
     const rows = ordered.map((g) => [
       g.code,
       fmt(g.n),
@@ -309,7 +324,7 @@ function renderTable(id) {
     ]);
     accessibleTable(
       id,
-      'Current selection. On time includes early arrivals and arrivals less than 15 minutes late.',
+      peers + 'On time includes early arrivals and arrivals less than 15 minutes late.',
       [
         'Group',
         'Scheduled',
@@ -343,17 +358,19 @@ function renderTable(id) {
     );
   }
   if (id === 'heat-table') {
+    const f = filter();
     const rows = result.heat.map((c, i) => [
       MONTHS[Math.floor(i / 24)],
       String(i % 24).padStart(2, '0') + ':00',
       fmt(c.n),
       fmt(disrupted(c)),
       pct(recordedRate(c)),
+      heatCellInScope(Math.floor(i / 24), i % 24, f) ? 'Within selection' : 'Outside selection',
     ]);
     accessibleTable(
       id,
-      'All month and hour cells, including empty cells. Times are local to the origin airport.',
-      ['Month', 'Hour', 'Scheduled', 'Disrupted', 'Rate'],
+      'Counts reflect only the selected days within each month. Times are local to the origin airport.',
+      ['Month', 'Hour', 'Scheduled', 'Disrupted', 'Rate', 'Filter scope'],
       rows
     );
   }
@@ -378,6 +395,7 @@ function refresh() {
   const f = filter();
   result = analyze(records, f, $('group').value);
   const c = result.total;
+  $('filter-context').textContent = name(f);
   $('total').textContent = fmt(c.n);
   $('interval').textContent = interval(f.start, f.end) + ' · 2024';
   $('late').textContent = pct(lateRate(c));
@@ -450,7 +468,11 @@ function setup() {
       refresh();
     })
   );
-  $('january').addEventListener('click', () => setDates('2024-01-01', '2024-01-31'));
+  $('january').addEventListener('click', () => {
+    resetFilters('2024-01-31');
+    $('ranking').focus();
+    $('ranking').scrollIntoView({ block: 'start' });
+  });
   $('all-groups').addEventListener('click', () => {
     const g = $($('group').value === 'origin' ? 'airport' : 'carrier');
     g.value = '';
@@ -461,14 +483,16 @@ function setup() {
   $('sort').addEventListener('change', renderCharts);
   $('all-dates').addEventListener('click', () => setDates(ISO[0], ISO.at(-1)));
   $('event').addEventListener('change', () => chooseEvent($('event').value));
-  $('reset').addEventListener('click', () => {
+  function resetFilters(end) {
     fields.slice(0, 4).forEach((id) => ($(id).value = ''));
     $('group').value = 'origin';
     $('sort').value = 'late';
     $('mode').value = 'rate';
     pins.A = pins.B = null;
-    setDates(ISO[0], ISO.at(-1));
-  });
+    setDates(ISO[0], end);
+  }
+  $('filter-panel').open = !window.matchMedia('(max-width: 780px)').matches;
+  $('reset').addEventListener('click', () => resetFilters(ISO.at(-1)));
   for (const key of ['A', 'B'])
     $('pin' + key).addEventListener('click', () => {
       pins[key] = { key, hist: result.hist, name: name(filter()) };
