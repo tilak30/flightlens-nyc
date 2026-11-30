@@ -1,0 +1,241 @@
+"""Rebuild the final report and slide PDF from the verified local data.
+
+Run 'python communications/build.py' from the repository root after making
+the captures listed in docs/media. The application itself has no dependency
+on the report-authoring packages.
+"""
+from pathlib import Path
+import json
+from findings import get_findings, AIRPORTS
+from layout import Sheet, link, INK, TEAL, ORANGE, MUTED, FAINT, PAPER, WHITE
+
+ROOT=Path(__file__).resolve().parents[1]
+MEDIA=ROOT/"docs/media"
+OUT=ROOT/"deliverables"
+OUT.mkdir(exist_ok=True)
+A=get_findings()
+T=A["total"]
+E=json.loads((ROOT/"assets/events.json").read_text())
+REPO="https://github.com/tilak30/flightlens-nyc"
+F=lambda n:f"{n:,}"
+R=lambda n:f"{n:.2f}%"
+M=lambda n:f"{n:+.0f}".replace("-","−")
+TITLE="Comparing the reliability of domestic flights departing NYC-area airports"
+SOURCES=[
+ ("1", "U.S. Bureau of Transportation Statistics. Reporting Carrier On-Time Performance (1987–present). 2024 monthly archives and field definitions.", "Field dictionary", "https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ"),
+ ("2", "U.S. Bureau of Transportation Statistics. Airline On-Time Statistics and Delay Causes. Public comparison interface.", "BTS tool","https://www.transtats.bts.gov/ot_delay/"),
+ ("3", "J. Heer and D. Moritz (2024). Mosaic: An Architecture for Scalable &amp; Interoperable Data Views. IEEE Transactions on Visualization and Computer Graphics. The Flight Delays example uses BTS records.", "Mosaic and interactive examples","https://idl.uw.edu/papers/mosaic"),
+ ("4", "W. S. Cleveland and R. McGill (1984). Graphical Perception: Theory, Experimentation, and Application to the Development of Graphical Methods. JASA 79(387), 531–554.", "Journal article","https://doi.org/10.1080/01621459.1984.10478080"),
+ ("5", "B. Shneiderman (1996). The Eyes Have It: A Task by Data Type Taxonomy for Information Visualizations. IEEE Symposium on Visual Languages, 336–343.", "Author’s paper","https://www.cs.umd.edu/~ben/papers/Shneiderman1996eyes.pdf"),
+ ("6", "NIST/SEMATECH. e-Handbook of Statistical Methods, §1.3.3.14, Histogram. Relative-frequency normalization and distribution shape.", "Methods","https://www.itl.nist.gov/div898/handbook/eda/section3/eda33e.htm"),
+ ("7", "P. Fleurquin, J. J. Ramasco and V. M. Eguíluz (2013). Systemic delay propagation in the US airport network. Scientific Reports 3, 1159.", "Journal article","https://doi.org/10.1038/srep01159"),
+ ("8", "FAA Air Traffic Control System Command Center (Jan 16, 2024). Advisory 032, operations plan. EWR and LGA arrival restrictions.", "Operational record",E[0]["sourceUrl"]),
+ ("9", "Delta Air Lines, Inc. (Aug 8, 2024). Form 8-K, Item 7.01. Carrier disclosure on its July 19 technology outage and five-day recovery.", "SEC filing",E[1]["sourceUrl"]),
+ ("10", "FAA Air Traffic Control System Command Center (Aug 3, 2024). Advisory 096, operations plan for the New York airports.", "Operational record",E[2]["sourceUrl"]),
+]
+def sub(s,y,title,body,size=11):
+    s.label(48,y,title,12.5,TEAL)
+    return s.p(48,y+22,516,body,size,16.6)+16
+
+def report():
+    s=Sheet(OUT/"FlightLens_Final_Report.pdf",(612,792),"FlightLens | Final Project Report")
+    s.n=1
+    s.rect(0,0,612,15,TEAL)
+    s.label(48,64,"FINAL PROJECT REPORT",12,TEAL)
+    s.p(45,132,516,"FlightLens",56,68,INK,"Serif")
+    s.p(48,216,495,TITLE,23,32,INK)
+    s.line(48,329,564,329,FAINT,1)
+    y=357
+    for k,v in [("Author","Tilak Bhansali"),("Institution","New York University, Tandon School of Engineering"),
+                ("Course","CS-GY 6313 Information Visualization"),("Instructor","Raz Saremi, Ph.D."),
+                ("Term","Fall 2026"),("Report date","November 29, 2026")]:
+        s.label(48,y,k,10,MUTED);s.label(172,y-2,v,12,INK,"Body");y+=34
+    s.rect(48,618,516,79,PAPER)
+    s.p(64,632,484,"In January, Newark had the smallest share of late arrivals among completed flights. Counting cancellations and diversions put it highest among the three airports.",13,20,INK,"Serif")
+    s.finish()
+
+    y=s.page("01   /   Introduction and motivation","What does “reliable” mean to a traveler?")
+    y=s.p(48,y,516,"A passenger whose flight is cancelled never enters an arrival-delay histogram. Yet a person booking a ticket cares about whether the flight arrives as scheduled. This distinction can change an airport comparison. FlightLens follows both outcomes through a common set of flights and makes the choice of denominator visible.",11.5,18)+21
+    y=sub(s,y,"Audience and use","A traveler can compare service to a shared destination and inspect the spread of arrival times. A local transportation reporter can investigate whether an unusually disruptive day coincided with an independently documented event. Both readers need to see how many scheduled flights stand behind a percentage.")
+    y=s.table(48,y,[112,202,202],[
+      ("Visual task","User question","How the system answers"),
+      ("Compare groups","Does an airport or carrier change rank when cancelled and diverted flights count?","Sort the same groups under two measures. Open the counts to recover each numerator and denominator."),
+      ("Explain a spike","How unusual was a day for this airport? What operational record covers it?","Read the raw rate and its difference from a full-year airport baseline. Check the event’s dates, scope and cancellation codes."),
+      ("Compare delay tails","Do two origins serving the same destination expose travelers to different severe delays?","Pin two airport cohorts with the same destination and dates. Compare their median and 90th percentile on shared bins."),
+    ],size=9.3,pad=7)
+    y=sub(s,y+22,"Why the tasks need linked views","A rank reveals an ordering, a timeline reveals a particularly disruptive day and a histogram shows what happened to flights that arrived. Linking the selections lets readers carry a question from one view to the next while keeping the year and the reference values in sight.")
+    s.finish()
+
+    y=s.page("02   /   Related work","What earlier tools explain","FlightLens combines established methods for comparing quantities with a narrower aviation question about which flights enter a reliability measure.")
+    y=s.table(48,y,[123,195,198],[
+      ("Source","What it contributes","Decision or tradeoff in FlightLens"),
+      ("BTS On-Time Statistics [1, 2]","BTS already publishes outcome shares and delay-cause categories. Its fields supply the 15-minute threshold.","A common axis pairs completed-flight lateness with an explicitly defined inclusive measure. The counts expose each rate’s construction."),
+      ("Mosaic and its Flight Delays example [3]","Mosaic links queries across views. The UW example cross-filters BTS delay, time and distance distributions.","FlightLens also links filters. It brings the schedule denominator back into view when examining a histogram of completed flights."),
+      ("Perception [4] and interaction [5]","Cleveland and McGill studied elementary perceptual judgments. Shneiderman described overview, filtering and details-on-demand tasks.","Paired marks use position on the same quantitative scale. Date selection keeps the full-year timeline visible so a spike retains context."),
+      ("NIST histogram guidance [6]","Relative frequencies support comparisons of distributions with unequal sample sizes. The chosen bins influence apparent shape.","FlightLens fixes the bins across cohorts and labels their sample sizes. Exact median and P90 values supplement the binned display."),
+      ("U.S. delay propagation model [7]","Fleurquin and colleagues modeled how disruption can propagate through aircraft and connections across the network.","An inbound restriction can affect outbound flights indirectly. An event card therefore states the scope of the source beside local counts."),
+    ],size=9.2,pad=6)
+    y=sub(s,y+18,"The contribution","A reader can follow one selection from an airport ranking to the missing cancelled services, then to the delay tail among flights that completed. The airport baseline and the evidence attached to individual event windows give readers two ways to investigate an exceptional day.",10.7)
+    s.finish()
+
+    y=s.page("03   /   Data and preprocessing","One row per reported scheduled flight")
+    y=s.p(48,y,516,f"The 12 BTS reporting-carrier files for 2024 contain {F(A['national'])} U.S. flight records. Filtering the origin to John F. Kennedy International (JFK), LaGuardia (LGA) and Newark Liberty International (EWR) leaves {F(T['n'])} departures over {A['service_days']} dates, covering {A['carriers']} reporting carriers and {A['destinations']} destinations [1].",11.5,17.5)+17
+    y=sub(s,y,"Processing and validation","Each monthly ZIP supplies a flight-level CSV. The preparation script retains the local flight date, origin, destination, reporting carrier, scheduled departure hour, signed arrival delay, outcome and cancellation code. It keeps the reported local schedule for a cancelled flight. Using the published signed arrival delay preserves early arrivals and avoids subtracting clock times across time zones.",10.7)
+    y=s.table(48,y,[133,71,312],[
+     ("Outcome","2024 flights","Assignment rule, in precedence order"),
+     ("Cancelled",F(T['cancel']),"Cancellation flag is set. Retain the reported cancellation reason."),
+     ("Diverted",F(T['divert']),"Diversion flag is set after excluding cancellations."),
+     ("Late completion",F(T['late']),"Valid arrival delay of 15 minutes or longer, after excluding both flags."),
+     ("Other completion",F(T['ontime']),"Valid arrival delay below 15 minutes, including early arrivals."),
+     ("Unknown",F(T['unknown']),"Remaining scheduled record without a classified outcome."),
+    ],size=9.7,pad=5)
+    y=sub(s,y+18,"Two rates with different denominators",f"<b>Completed late</b> = {F(T['late'])} late arrivals ÷ {F(T['k'])} eligible completions = {R(T['cr'])}. <b>Recorded disruption</b> = {F(T['recorded'])} cancellations, diversions or late arrivals ÷ {F(T['n'])} scheduled departures = {R(T['dr'])}. The categories are mutually exclusive. Unknowns stay in the scheduled denominator, making the second rate a lower bound if outcomes are missing.",10.7)
+    s.finish()
+
+    y=s.page("04   /   Visual design","Four views for four judgments")
+    y=s.p(48,y,516,"The paired marks and the daily timeline answer the first two questions directly. A heatmap helps readers find recurring patterns before they inspect the spread of delays in detail.",11,17)+11
+    a=s.image(MEDIA/"ranking-january.png",48,y,250,166)
+    b=s.image(MEDIA/"heatmap.png",309,y,255,166)
+    y=s.p(48,max(a,b)+6,516,"Figure 1. Left, January airport rates share one scale, with a distinct shape for each definition. Right, the full-year heatmap separates observed low rates from hours without flights.",8.8,13,MUTED)+15
+    y=s.table(48,y,[110,406],[
+      ("View","Encoding, interaction and alternative considered"),
+      ("Paired ranks","An open circle and a diamond share an axis. The common scale resolves close differences, and sorting makes a reversal visible. A three-point map would mainly communicate geography."),
+      ("Timeline","Horizontal position encodes day and vertical position encodes rate or difference in percentage points. Brushing an interval preserves the surrounding year. Date fields offer the same selection by keyboard."),
+      ("Month × hour","Ordered month and hour form the axes. Sequential lightness reveals recurring groups of high rates. Cell details supply exact counts, and empty hours have their own state."),
+      ("Delay distribution","Relative frequencies use shared signed-minute bins. Labelled tails include extreme arrivals. Pinned A/B cohorts preserve a comparison as the filters change. A single mean would hide asymmetry."),
+    ],size=9.1,pad=5)
+    y=sub(s,y+16,"Reading without color","The rank view repeats each measure with a shape, a text column and a count table. A and B occupy separate labelled histogram rows. The timeline’s normalized mode uses a zero line and signed values. The heatmap shows unavailable cells distinctly and offers an underlying month–hour table. Native filters provide keyboard alternatives to clicking marks or brushing dates.",10.5)
+    s.finish()
+
+    y=s.page("05   /   Implementation and verification","A local, reproducible system")
+    y=s.p(48,y,516,"The submission includes the reduced flight records, so the dashboard starts without fetching national archives or requesting a key. Python handles data preparation and local serving. The browser computes the selected groups from the bundled records.",11.3,17.5)+18
+    y=s.table(48,y,[120,396],[
+      ("Layer","Implementation and purpose"),
+      ("Prepare","scripts/prepare_data.py processes the twelve BTS archives. The manifest records each source URL, SHA-256 fingerprint, national row count and retained row count."),
+      ("Distribute","data/flights.csv.gz contains one compact row per retained flight. assets/events.json carries event windows, source links, affected airports and carrier scope."),
+      ("Interact","app.py serves the project over local HTTP. The browser reads the compressed CSV, filters the records and updates the four views. Pinned cohorts retain their own settings."),
+      ("Audit","communications/findings.py recomputes printed results from the bundled rows. The automated tests check event, data and numerical behavior. Each chart includes its underlying tabular values."),
+    ],size=9.5,pad=7)
+    y=sub(s,y+18,"Airport normalization","Each airport’s reference equals its full-year disruptions divided by its full-year scheduled flights under the chosen carrier, destination and hour. For a pooled day, FlightLens weights these airport-specific rates by that day’s selected airport flight counts. The normalized value is the observed daily rate minus this reference, in percentage points. Selecting a shorter date interval preserves the full-year reference.",10.6)
+    y=sub(s,y,"Verification","An independent check matched all eight retained fields against the original monthly archives. Six automated Chromium workflows compared visible values with independently calculated SQL results, including the January reversal, a date brush, fixed airport baselines, pinned ORD cohorts and an empty selection.",10.3)
+    y=sub(s,y,"Reproduce the analysis","Extract the submission ZIP, open its root directory in a terminal, and run <b>python app.py</b>. Open <b>http://127.0.0.1:8050</b> in a modern browser. Run <b>python -m unittest discover -s tests</b> for the Python test suite. The README documents data regeneration and additional checks.",10.6)
+    s.finish()
+
+    y=s.page("06   /   Results","Newark changed rank in January")
+    y=s.p(48,y,516,"Across the full year, LaGuardia had the lowest rate under both definitions, followed by JFK and Newark. Narrowing the dashboard to January changed that conclusion about Newark.",11.5,18)+16
+    rows=[("Origin","2024 completed late","2024 disruption","Jan completed late","Jan disruption")]
+    for a in AIRPORTS:
+        yr,j=A["year"][a],A["jan"][a]
+        rows.append((a,R(yr["cr"]),R(yr["dr"]),R(j["cr"]),R(j["dr"])))
+    y=s.table(48,y,[66,119,110,119,102],rows,size=10.5,pad=8)
+    j=A["jan"]["EWR"]
+    y=sub(s,y+22,"How to reproduce the reversal",f"Choose January 1–31, all carriers and all destinations. Newark had {F(j['late'])} late arrivals among {F(j['k'])} valid completions, the smallest late share of the three airports. Adding {F(j['cancel'])} cancellations and {F(j['divert'])} diversions put its disruption rate at {R(j['dr'])}, the highest of the three. With 734 flights excluded from Newark’s completed-flight denominator, the outcome definition matters.",10.8)
+    y=sub(s,y,"What scheduled departure hour reveals",f"Across the year, flights scheduled for 06:00–06:59 had {F(A['six']['recorded'])} disruptions among {F(A['six']['n'])} departures ({R(A['six']['dr'])}). The 19:00–19:59 cohort had {F(A['seven_pm']['recorded'])} among {F(A['seven_pm']['n'])} ({R(A['seven_pm']['dr'])}). The heatmap lets a reader inspect the individual month–hour cells behind this aggregate. Route, carrier and season mix can also vary across hours.",10.8)
+    od=A['ord']
+    y=sub(s,y,"An early median can coexist with a long delay tail",f"To hold destination and dates fixed, pin 2024 Chicago O’Hare (ORD) departures from EWR and LGA. Newark’s {F(od['EWR']['k'])} valid arrivals had a median of {M(od['EWR']['median'])} minutes and a P90 of {M(od['EWR']['p90'])}. LaGuardia’s {F(od['LGA']['k'])} had a median of {M(od['LGA']['median'])} and a P90 of {M(od['LGA']['p90'])}. Both typical flights arrived early. The upper tail was 12 minutes later at Newark, even with the destination held constant.",10.8)
+    s.finish()
+
+    y=s.page("07   /   Results and event attribution","What can explain a spike?")
+    base=A["year"]["EWR"];aug=A["aug3"]["EWR"]
+    y=s.p(48,y,516,f"On August 3, {aug['recorded']} of {aug['n']} Newark departures recorded a disruption ({R(aug['dr'])}). Newark’s full-year rate was {R(base['dr'])}. Selecting the normalized timeline puts the same day <b>{aug['dr']-base['dr']:.2f} percentage points above</b> its own reference. The FAA documented traffic-management programs at all three airports that day [10].",11.4,17.4)+13
+    y=s.image(MEDIA/"timeline-normalized.png",48,y,516,160)
+    y=s.p(48,y+4,516,"Figure 2. The difference-from-baseline timeline centers the comparison on zero percentage points. The reference stays fixed when a shorter interval is selected.",8.6,12.5,MUTED)+15
+    y=sub(s,y,"January 16  /  A large spike with weather evidence",f"January 16 had the highest regionwide disruption share of the year, {F(A['jan16']['recorded'])}/{F(A['jan16']['n'])} ({R(A['jan16']['dr'])}). Of {A['jan16']['cancel']} cancellations across the three origins, {A['jan16_weather_cancellations']} were weather-coded. The FAA named snow and ice in its restrictions on arrivals at EWR and LGA [8]. Those two airports accounted for 760 disruptions among 799 departures, including 179 weather-coded cancellations. The cancellation field supports an outcome-level weather classification. The advisory identifies the event and its direction.",10.4)
+    de=A["dl_event"]
+    y=sub(s,y,"July 19–23  /  A documented carrier outage",f"Across the three airports, {de['recorded']} of {de['n']} Delta-reported departures were disrupted ({R(de['dr'])}), including {de['cancel']} cancellations, {de['late']} late completions and {de['divert']} diversions. Delta attributed about 7,000 cancellations across its network to the July 19 outage [9]. Each of the 289 local cancellations carries the broad carrier code. The filing does not identify which NYC flight records correspond to that outage.",10.4)
+    s.finish()
+
+    y=s.page("08   /   Limitations and conclusion","What the evidence supports")
+    y=sub(s,y,"Population and comparison","BTS reporting coverage limits the population to scheduled domestic legs from three origins during 2024. International operations, passenger counts, rebooking delays and missed connections fall outside this dataset. Reporting carriers may differ from the brand on a ticket. Matching a date and destination leaves differences in carrier schedules, aircraft and route frequency.",10.9)
+    y=sub(s,y,"Reading an airport baseline","A percentage-point difference says how much a selected day exceeded that airport’s own flight-weighted norm. Annual references can conceal seasonal patterns. The same year contributes both the investigated day and its reference. A leave-one-week-out or seasonal baseline could test sensitivity. Runway configuration, weather and arrival traffic would require additional operational data before any capacity effect could be estimated.",10.9)
+    y=sub(s,y,"Evidence and uncertainty","The five curated annotations have dates, airport or carrier scope, and primary sources. Other spikes remain open to investigation. Daily aggregation can obscure the timing of a restriction, and BTS cancellation codes capture a broad cause. Multiple mechanisms can affect one day. Joining timestamped operations, aircraft rotations and weather observations would help trace specific flights.",10.9)
+    y=sub(s,y,"Evaluation and next use","Two local Chromium 140 desktop runs reached the ready state in 0.57 and 0.63 seconds. Nine airport changes per run had median latencies of 50 and 52 ms, including automation and two animation frames. Automated axe-core checks reported zero violations in tested desktop and mobile states. A peer protocol asks readers to explain the January reversal, baseline and delay tail. Participant observations remain necessary to evaluate whether first-time users understand those measures.",10.9)
+    y=sub(s,y,"Conclusion","For the same set of January departures, Newark switches from the smallest completed-flight late share to the largest inclusive disruption share. For flights to Chicago, both Newark and LaGuardia have early medians while Newark has the longer upper tail. These findings illustrate what a traveler or reporter gains by tracing a statistic back to the flights that count.",10.9)
+    s.finish()
+
+    y=s.page("09   /   References","Sources and reproducibility")
+    for i,desc,l,u in SOURCES:
+        s.label(48,y+2,f"[{i}]",9,TEAL)
+        y=s.p(77,y,487,desc+"  "+link(l,u)+".",9.1,13.4)+7
+    s.line(48,y+3,564,y+3)
+    y=s.p(48,y+14,516,"The UW "+link("Flight Delays demonstration","https://idl.uw.edu/mosaic-framework-example/flight-delays")+" illustrates Mosaic’s coordinated views. BTS provides the "+link("monthly source archives","https://www.transtats.bts.gov/PREZIP/")+". The submission ZIP includes the reduced data, implementation, source manifest, complete event catalogue and reproduction instructions. "+link("Versioned GitHub repository",REPO)+".",9.6,14.4)
+    s.finish()
+    s.save()
+
+def big(s,x,y,value,label,w=400):
+    bottom=s.p(x,y,w,value,45,54,TEAL,"Serif")
+    return s.p(x,bottom+4,w,label,18,26,INK)
+
+def slides():
+    s=Sheet(OUT/"FlightLens_Presentation.pdf",(960,540),"FlightLens | Final presentation")
+    s.n=1
+    s.rect(0,0,960,13,TEAL)
+    s.label(48,63,"NYU TANDON  /  INFORMATION VISUALIZATION",15,TEAL)
+    s.p(45,130,865,"FlightLens",76,90,INK,"Serif")
+    s.p(50,235,840,"Comparing the reliability of domestic flights departing NYC-area airports",30,41,INK)
+    s.label(50,407,"Tilak Bhansali",22,TEAL)
+    s.label(50,448,"CS-GY 6313    /    Fall 2026",15,MUTED,"Body")
+    s.slidefinish()
+    y=s.slide("A cancelled flight has no arrival delay","01   /   The traveler’s question")
+    big(s,48,162,R(T["cr"]),f"late arrivals among {F(T['k'])} valid completions")
+    big(s,512,162,R(T["dr"]),f"recorded disruptions among {F(T['n'])} scheduled departures")
+    s.p(48,365,825,"A traveler booking a seat faces both possibilities. Including cancelled and diverted flights can change which airport appears most reliable.",23,32,INK,"Serif")
+    s.slidefinish()
+    y=s.slide("The 2024 flight records","02   /   Data and method")
+    big(s,48,153,F(T["n"]),"reported scheduled departures from JFK, LGA and EWR",440)
+    s.p(525,155,386,"12 monthly BTS files<br/>366 service dates<br/>14 reporting carriers<br/>119 destinations",23,38,INK)
+    s.line(48,337,912,337)
+    s.p(48,362,843,"Each flight contributes one outcome. A late arrival is at least 15 minutes behind schedule. Only completed, non-diverted flights with signed delay values enter the delay distribution.",19,28,MUTED)
+    s.slidefinish()
+    y=s.slide("The FlightLens dashboard","03   /   Live demonstration")
+    s.image(MEDIA/"overview.png",48,127,557,350)
+    s.p(635,166,263,"Start with the full year. Filter the airport, reporting carrier, destination, scheduled hour or dates.",21,31,INK)
+    s.p(635,331,264,"The same selection updates the rankings, temporal patterns and delay distribution.",16.5,24,MUTED)
+    s.slidefinish()
+    y=s.slide("Newark changed rank in January","04   /   Definition sensitivity")
+    s.image(MEDIA/"ranking-january.png",48,143,541,324)
+    s.p(618,144,290,"20.38%",35,47,TEAL,"Serif")
+    s.p(618,197,290,"late among completed flights, the smallest airport share.",17.3,25,INK)
+    s.p(618,278,290,"26.12%",35,47,ORANGE,"Serif")
+    s.p(618,329,290,"disrupted among scheduled flights, the largest share. Newark had 706 cancellations and 28 diversions.",17.3,25,INK)
+    s.slidefinish()
+    y=s.slide("Newark’s August 3 disruption spike","05   /   Within-airport comparison")
+    s.image(MEDIA/"timeline-normalized.png",48,161,551,310)
+    s.p(630,151,276,"60.00%",35,47,TEAL,"Serif")
+    s.p(630,201,273,"183 disruptions in 305 scheduled departures.",17.3,25,INK)
+    s.p(630,281,283,"+35.53 pp",35,47,ORANGE,"Serif")
+    s.p(630,334,279,"above Newark’s 24.47% full-year reference.",17.3,25,INK)
+    s.slidefinish()
+    y=s.slide("What the event evidence can establish","06   /   Attributing spikes")
+    s.label(48,150,"JANUARY 16  /  WEATHER",15,TEAL)
+    s.p(48,190,397,"179 of 223",33,43,INK,"Serif")
+    s.p(48,252,397,"Newark and LaGuardia cancellations were weather-coded. The FAA documented snow and ice restrictions on arrivals into both airports.",19,29,INK)
+    s.label(517,150,"JULY 19–23  /  DELTA",15,TEAL)
+    s.p(517,190,385,"289 of 886",33,43,INK,"Serif")
+    s.p(517,252,390,"Delta-reported NYC departures were cancelled. Delta confirmed an outage across its network. Its filing gives no flight-level NYC breakdown.",19,29,INK)
+    s.p(48,434,850,link("BTS cancellation codes","https://www.bts.gov/topics/airlines-and-airports/number-14-time-reporting")+"  /  "+link("FAA advisory 032",E[0]["sourceUrl"])+"  /  "+link("Delta Form 8-K",E[1]["sourceUrl"]),14,20,MUTED)
+    s.slidefinish()
+    y=s.slide("The upper tail on flights to Chicago","07   /   Matched destination")
+    s.image(MEDIA/"distribution-ord.png",48,133,529,342)
+    s.p(605,140,305,"+64 min",35,47,TEAL,"Serif")
+    s.p(605,192,305,"Newark’s 90th percentile, with a median of 5 minutes early.",17.4,25,INK)
+    s.p(605,287,305,"+52 min",35,47,ORANGE,"Serif")
+    s.p(605,339,305,"LaGuardia’s 90th percentile, with a median of 11 minutes early.",17.4,25,INK)
+    s.slidefinish()
+    y=s.slide("The scheduled hour matters","08   /   Timing")
+    s.image(MEDIA/"heatmap.png",48,145,529,325)
+    s.p(610,151,297,R(A['six']['dr']),35,46,TEAL,"Serif")
+    s.p(610,201,299,"of 27,849 departures scheduled for 06:00–06:59 were disrupted.",17,25,INK)
+    s.p(610,291,297,R(A['seven_pm']['dr']),35,46,ORANGE,"Serif")
+    s.p(610,341,299,"of 26,041 departures scheduled for 19:00–19:59 were disrupted.",17,25,INK)
+    s.slidefinish()
+    y=s.slide("What FlightLens adds","09   /   Conclusion")
+    s.p(48,143,845,"A reliability ranking can depend on which flights count. In January, that choice moved Newark from the lowest rate to the highest.",29,41,INK,"Serif")
+    s.line(48,298,912,298)
+    s.p(48,326,849,"A stable airport baseline gives a spike a scale. A source-linked event gives it context. A shared destination lets readers compare how far into the tail the delays extend.",20,30,INK)
+    s.p(48,450,850,"The submitted package runs locally with python app.py.",15,20,MUTED)
+    s.slidefinish();s.save()
+
+if __name__=="__main__":
+    report()
+    slides()

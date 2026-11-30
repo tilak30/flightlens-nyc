@@ -1,19 +1,56 @@
 # FlightLens
 
-Tilak Bhansali · CS-GY 6313 Information Visualization · NYU Tandon · Fall 2026
+An interactive study of 414,759 reported U.S. domestic departures from Newark, JFK and LaGuardia in 2024. It follows one question from the airport rankings into the flight records. Does the answer change when cancelled and diverted flights count?
 
-FlightLens compares 414,759 reported 2024 domestic departures from JFK, LaGuardia and Newark. The dashboard connects airport and reporting-carrier rankings with normalized daily rates, a departure-hour heatmap, signed arrival-delay distributions and five documented event windows.
+[Open the private dashboard](https://flightlens-nyc-tilak.beamingbluebird16.chatgpt.site) · [Final report](deliverables/FlightLens_Final_Report.pdf) · [Slides](deliverables/FlightLens_Presentation.pdf)
 
-## Run the submission
+The submitted ZIP gives graders offline access to the same data and views.
 
-Download and unzip the complete package, change into the FlightLens folder and run `python app.py` with Python 3.11 or later. Open http://127.0.0.1:8050. The ZIP contains the entire reduced dataset, test suite, 10-page report, 10-slide deck, 2:26 captioned walkthrough and the approved proposal.
+## Run the dashboard
 
-[Complete submission ZIP (owner access)](https://chatgpt.com/library?file_id=libfile_0feb797f1ca88191a4c883c56a1888a8&account_id=personal) · [Private dashboard](https://flightlens-nyc-tilak.beamingbluebird16.chatgpt.site)
+Unzip the submission, open a terminal in the folder containing `app.py`, and use Python 3.11 or newer.
 
-## Reproduce three results
+```sh
+python app.py
+```
 
-- Select **Try January** and sort by each rate. Newark changes from the lowest completed-flight late share (20.38%) to the highest scheduled disruption share (26.12%).
-- On August 3, Newark had 183 disruptions in 305 scheduled flights, 60.00%, or 35.53 percentage points above its annual baseline.
-- Select the January 16 snow-and-ice event. At the two airports covered by the FAA advisory, 179 of 223 outbound cancellations were weather-coded. The advisory identifies inbound restrictions.
+Open **http://127.0.0.1:8050/** in a current Chrome, Edge, Firefox or Safari browser with JavaScript enabled. Use `python3` on systems that provide that command. The standard-library server serves the bundled data. No account, API key, pip installation or internet connection is needed to explore the dashboard locally. Official event-source links open online. If port 8050 is busy, run `python app.py --port 8052` and open the matching port. Press Ctrl+C to stop.
 
-**For grading:** The submission ZIP runs offline and contains the original PDF report and presentation.
+## Reproduce the presentation
+
+1. **Find a ranking reversal.** Reset the dashboard and choose **Try January**. Sort the airport ranking by each measure and open **Ranking and outcome counts**. EWR changes from the lowest late share among eligible completions (20.38%) to the highest disruption share among scheduled flights (26.12%).
+2. **Normalize a spike.** Reset, select EWR and the August 3 date, then show **Difference from airport baseline (pp)**. The day had 183 disruptions in 305 departures (60.00%). Newark's flight-weighted annual rate was 24.47%, a difference of +35.53 percentage points. The date filter uses the reported flight date. The hour filter uses scheduled local departure time.
+3. **Investigate the evidence.** Select the January 16 snow-and-ice event. Its airport scope is Newark and LaGuardia. Carriers reported weather for 179 of 223 outbound cancellations there. The FAA advisory describes restrictions on inbound traffic. Select the July Delta case to see how the evidence differs for a carrier-wide event.
+4. **Compare a route.** Reset, set destination ORD and airport EWR, and pin the cohort as A. Switch the airport to LGA, keeping ORD, then pin B. Both medians are early. The 90th-percentile arrival delays are +64 and +52 minutes respectively.
+5. **Read an hour precisely.** Select a month/hour in the heatmap. Use the adjacent table for its denominator and the date/hour inputs for the same action from a keyboard. Reset restores the initial analysis.
+
+## Design and scope
+
+The four coordinated views use a paired-dot ranking, a daily timeline, a month-by-hour heatmap and aligned percentage histograms. Each view has an equivalent data table. Each airport's annual reference uses the same carrier, destination and hour filters. For multi-airport selections, each day's traffic counts determine the weights. An annual reference answers “unusual for this airport?” Changes in runway capacity, weather and schedule composition require other evidence.
+
+## Repository guide
+
+| Location | Contents |
+| --- | --- |
+| `app.py`, `index.html`, `ui/` | Local Python server and browser application |
+| `data/` | Complete reduced dataset, source URLs, SHA-256 fingerprints, data dictionary and rebuild instructions |
+| `assets/events.json`, `research/` | Five sourced event windows, literature comparisons and scope checks |
+| `scripts/prepare_data.py` | Rebuild the 2024 subset from the twelve official BTS archives |
+| `tests/`, `docs/review.md` | Statistical, source and browser verification with exact reproduction commands |
+| `communications/` | PDF generation, reproducible numerical findings and slide-by-slide speaker notes |
+| `docs/media/`, `docs/peer-test.md` | Dashboard screenshots and three tasks for a peer evaluation |
+| `deliverables/` | Final report, slide deck, approved proposal and captioned demo |
+
+**Presentation files.** [Final report](deliverables/FlightLens_Final_Report.pdf) · [Slides](deliverables/FlightLens_Presentation.pdf) · [Narrated demo](deliverables/FlightLens_Demo.mp4) · [Speaker notes](communications/speaker-notes.md). The demo uses synthetic narration. Both the slides and the local dashboard are ready to present in your own voice.
+
+## Check the results
+
+```sh
+python -m unittest discover -s tests -v
+python communications/findings.py
+python research/check_event_counts.py
+```
+
+With Node 22.12+ installed, run `node --test tests/metrics.test.mjs` for browser metric regression tests. Source-file reconciliation and browser interaction tests are documented in [the verification record](docs/review.md). For the data source, field definitions and extraction details, see [the data dictionary](data/README.md). For the oral demo, see [the presentation notes](communications/speaker-notes.md).
+
+Tilak Bhansali · NYU Tandon School of Engineering · CS-GY 6313 Information Visualization · Fall 2026
