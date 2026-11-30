@@ -395,7 +395,9 @@ function refresh() {
   const f = filter();
   result = analyze(records, f, $('group').value);
   const c = result.total;
-  $('filter-context').textContent = name(f);
+  const fullOverview = !f.origin && !f.carrier && !f.dest && f.hour === '' &&
+    f.start === ISO[0] && f.end === ISO.at(-1);
+  $('filter-context').textContent = (fullOverview ? 'Full-year overview · ' : '') + name(f);
   $('total').textContent = fmt(c.n);
   $('interval').textContent = interval(f.start, f.end) + ' · 2024';
   $('late').textContent = pct(lateRate(c));
@@ -491,8 +493,20 @@ function setup() {
     pins.A = pins.B = null;
     setDates(ISO[0], end);
   }
-  $('filter-panel').open = !window.matchMedia('(max-width: 780px)').matches;
   $('reset').addEventListener('click', () => resetFilters(ISO.at(-1)));
+  for (const button of document.querySelectorAll('.chart-expand')) {
+    const card = button.closest('.card');
+    button.addEventListener('click', () => {
+      const expanded = card.classList.toggle('chart-expanded');
+      const action = expanded ? 'Collapse' : 'Expand';
+      button.textContent = action;
+      button.setAttribute('aria-label', action + ' ' + button.dataset.chart);
+      button.setAttribute('aria-expanded', String(expanded));
+      hideTip();
+      renderCharts();
+      card.scrollIntoView({ block: 'start' });
+    });
+  }
   for (const key of ['A', 'B'])
     $('pin' + key).addEventListener('click', () => {
       pins[key] = { key, hist: result.hist, name: name(filter()) };

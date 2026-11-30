@@ -95,6 +95,10 @@ def cells(row):
 def check(page, database):
     page.locator("#workspace").wait_for(state="visible", timeout=45000)
     verify_summary(page, measures(database))
+    assert not page.locator("#filter-panel").evaluate("node => node.open")
+    assert "Full-year overview" in page.locator("#filter-context").inner_text()
+    page.locator("#filter-panel > summary").press("Enter")
+    assert page.locator("#filter-panel").evaluate("node => node.open")
     print("PASS  All three airports agree with independent SQL counts, both rates and P90.")
     page.select_option("#airport", "EWR")
     page.select_option("#dest", "ORD")
@@ -119,6 +123,7 @@ def check(page, database):
     # The example must restore its advertised airport, date and destination scope
     # even after the reader has focused a route and pinned both distributions.
     page.click("#january")
+    assert "Full-year overview" not in page.locator("#filter-context").inner_text()
     assert page.locator("#ranking").evaluate("node => document.activeElement === node")
     assert page.locator("#dest").input_value() == ""
     assert page.locator("#airport").input_value() == ""
@@ -229,6 +234,24 @@ def check(page, database):
     text = page.locator("#timeline-readout").inner_text()
     assert "Feb 13" in text and "20/33" in text and "+38.2 pp" in text, text
     print("PASS  February Charlotte flights have different raw and baseline-relative peak days.")
+
+    for title, selector in (("timeline", "#time-chart"), ("heatmap", "#heat-chart")):
+        plot = page.locator(f"{selector} svg")
+        compact = plot.bounding_box()
+        button = page.get_by_role("button", name=f"Expand {title}")
+        button.press("Enter")
+        expanded_button = page.get_by_role("button", name=f"Collapse {title}")
+        assert expanded_button.get_attribute("aria-expanded") == "true"
+        expanded = plot.bounding_box()
+        assert expanded["width"] > compact["width"] and expanded["height"] > compact["height"]
+        assert page.locator("#dest").input_value() == "CLT"
+        assert page.locator("#start").input_value() == "2024-02-01"
+        assert page.locator("#mode").input_value() == "relative"
+        assert page.locator("#timeline-readout").inner_text() == text
+        expanded_button.press("Enter")
+        assert button.get_attribute("aria-expanded") == "false"
+        assert plot.bounding_box()["width"] == compact["width"]
+    print("PASS  Chart expansion preserves date filters, destination, and the baseline view.")
 
 
 

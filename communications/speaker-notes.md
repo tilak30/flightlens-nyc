@@ -22,7 +22,7 @@ Allow about five minutes, including clicks. Start on slide 1. Keep the dashboard
 
 ## 1:45–2:35 · Slide 6 · Normalize a spike
 
-[Click **Reset dashboard**. Select **EWR** and set both dates to **August 3, 2024**. In the timeline’s **Show** menu, choose **Difference from airport baseline (pp)**.]
+[Click **Reset dashboard**. Open **Filter flights**, select **EWR** and set both dates to **August 3, 2024**. In the timeline’s **Show** menu, choose **Difference from airport baseline (pp)**. Click **Expand** for the full-width timeline.]
 
 “One question from my proposal feedback was whether you could normalize the results per airport. This switch compares the airport with its own full-year disruption rate, using the same carrier, destination, and hour filters. The date selection changes the flights I’m examining. The reference still uses the full year.
 
@@ -40,7 +40,7 @@ Allow about five minutes, including clicks. Start on slide 1. Keep the dashboard
 
 ## 3:22–4:14 · Slide 8 · Compare the delay tails
 
-[Reset. Choose **ORD** under Destination and **EWR** under Airport. Click **Pin current as A**. Change Airport to **LGA**, keep ORD, then click **Pin current as B**.]
+[Reset. Open **Filter flights** if needed. Choose **ORD** under Destination and **EWR** under Airport. Click **Pin current as A**. Change Airport to **LGA**, keep ORD, then click **Pin current as B**.]
 
 “Now I’m holding the destination and dates fixed to compare flights to Chicago O’Hare. Both arrival medians were early. Look at the dashed lines for the 90th percentiles. Newark’s was 64 minutes late and LaGuardia’s was 52. About 90 percent of the eligible Newark arrivals were no more than 64 minutes late. I used the same bins and percentage scale for both groups so the different numbers of flights don’t determine the height of the bars.”
 

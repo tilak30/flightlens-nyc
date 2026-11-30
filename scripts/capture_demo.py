@@ -168,6 +168,7 @@ def inspect_browser(browser, url: str, output: Path, axe: Path | None) -> dict:
     assert page.locator(".skip").evaluate("node => node === document.activeElement")
     assert page.locator(".skip").bounding_box()["y"] >= 0
     page.keyboard.press("Enter")
+    page.locator("#filter-panel > summary").press("Enter")
     page.locator("#airport").focus()
     page.keyboard.press("e")
     expect_total(page, "128,979")

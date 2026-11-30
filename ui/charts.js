@@ -139,7 +139,7 @@ export function rankChart(groups, group, selection, go) {
   });
 }
 export function timeChart(result, mode, events, peak, selectDates) {
-  const height = 196,
+  const height = $('timeline').classList.contains('chart-expanded') ? 304 : 196,
     { svg, w } = body(
       'time-chart',
       height,
@@ -332,7 +332,8 @@ export function timeChart(result, mode, events, peak, selectDates) {
 const thresholds = [0, 0.1, 0.2, 0.3, 0.4, 0.6];
 const shades = ['#eaf3f1', '#c9e2e1', '#9bc9cd', '#68a9b5', '#367f95', '#114b64'];
 export function heatChart(cells, filter, selectCell) {
-  const h = 245,
+  const rh = $('timing').classList.contains('chart-expanded') ? 24 : 14,
+    h = 77 + 12 * rh,
     { svg, w } = body(
       'heat-chart',
       h,
@@ -341,8 +342,7 @@ export function heatChart(cells, filter, selectCell) {
   const left = 34,
     right = w - 3,
     top = 23,
-    cw = (right - left) / 24,
-    rh = 14;
+    cw = (right - left) / 24;
   const defs = draw('defs', {}, svg),
     pat = draw(
       'pattern',
@@ -353,7 +353,7 @@ export function heatChart(cells, filter, selectCell) {
   line(pat, 0, 5, 5, 0, { stroke: '#b2b6b1', 'stroke-width': 0.8 });
   for (let i = 0; i < 24; i += w < 420 ? 4 : 3)
     txt(svg, left + cw * (i + 0.5), 14, String(i).padStart(2, '0'), { 'text-anchor': 'middle' });
-  MONTHS.forEach((m, i) => txt(svg, left - 5, top + rh * i + 11, m, { 'text-anchor': 'end' }));
+  MONTHS.forEach((m, i) => txt(svg, left - 5, top + rh * (i + 0.5) + 4, m, { 'text-anchor': 'end' }));
   cells.forEach((c, i) => {
     const p = recordedRate(c),
       hour = i % 24,
