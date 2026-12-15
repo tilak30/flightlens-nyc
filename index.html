@@ -33,9 +33,7 @@
           <p>2024 domestic flights from JFK, LaGuardia and Newark</p>
         </div>
         <aside class="lead-case" aria-label="January 2024 case study">
-          <p><strong>January case study.</strong> Newark had the lowest late-arrival rate among completed flights
-            (<b class="late-value">20.38%</b>) and the highest disruption rate among scheduled flights
-            (<b class="disruption-value">26.12%</b>).</p>
+          <p><strong>January case study.</strong> Newark ranked lowest for late arrivals among completed flights (<b class="late-value">20.38%</b>) and narrowly highest for disruption among scheduled flights (<b class="disruption-value">26.12%</b>).</p>
           <button id="january" type="button" title="Compare all three airports in January 2024">Explore January</button>
         </aside>
       </section>
@@ -159,7 +157,7 @@
             <div class="card-head">
               <div>
                 <h2>Which departure hours stand out?</h2>
-                <p>Darker cells mean a higher share of scheduled flights was disrupted.</p>
+                <p>Darker cells show higher disruption rates. Hover for counts or open the table for exact values.</p>
               </div>
               <button class="chart-expand" type="button" aria-controls="heat-chart" aria-expanded="false" aria-label="Expand heatmap" data-chart="heatmap">Expand</button>
             </div>
@@ -206,8 +204,8 @@
             <div id="spike"></div>
           </div>
         </section>
-        <section class="card methods" id="methods">
-          <h2>How the measures work</h2>
+        <details class="card methods" id="methods">
+          <summary><h2>How the measures work</h2></summary>
           <div class="method-grid">
             <div>
               <h3>Two denominators</h3>
@@ -248,7 +246,7 @@
           <a class="source" href="https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ"
             >BTS field definitions</a
           >
-        </section>
+        </details>
         <p class="footer">FlightLens · Tilak Bhansali · NYU Tandon School of Engineering</p>
       </div>
     </main>

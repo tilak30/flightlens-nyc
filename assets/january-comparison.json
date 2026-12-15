@@ -1,0 +1,22 @@
+{
+  "period": "2024-01",
+  "comparison": "EWR minus JFK scheduled-flight disruption",
+  "gap_pp": 0.3997,
+  "interval_pp": [
+    -2.9368,
+    3.7973
+  ],
+  "block_days": 3,
+  "replicates": 20000,
+  "confidence_level": 0.95,
+  "sensitivity_interval_pp": {
+    "1": [
+      -2.2992,
+      2.9719
+    ],
+    "7": [
+      -3.3398,
+      4.5586
+    ]
+  }
+}

@@ -29,6 +29,7 @@ import {
 
 let records,
   events = [],
+  januaryComparison,
   result,
   ordered = [],
   displayed = [],
@@ -175,6 +176,15 @@ function renderCharts() {
           shift.b +
           ' when cancellations and diversions count.';
   }
+  const isJanuaryComparison = dimension === 'origin' && !f.origin && !f.carrier &&
+    !f.dest && f.hour === '' && f.start === '2024-01-01' && f.end === '2024-01-31';
+  if (isJanuaryComparison) {
+    const { gap_pp: gap, interval_pp: bounds, confidence_level: level } = januaryComparison;
+    const bound = (x) => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(2);
+    insight.append(el('span', 'In January, EWR exceeded JFK by ' + gap.toFixed(2) +
+      ' percentage points. The ' + Math.round(level * 100) + '% paired date-block bootstrap interval (' +
+      bound(bounds[0]) + ' to ' + bound(bounds[1]) + ' pp) includes zero.', 'rank-interval'));
+  }
   const relative = $('mode').value === 'relative';
   const peak = peakIndex(result, relative);
   timeChart(
@@ -199,7 +209,7 @@ function renderCharts() {
   }
   $('timeline-note').textContent =
     (relative ? 'Zero marks the airport baseline. ' : '') +
-    'Drag to filter dates. Event marks open the source and apply its airport, carrier and dates.';
+    'Drag to filter dates. Select an event marker or window label to inspect its source and filters.';
   heatChart(result.heat, f, (m, h) => {
     $('hour').value = String(h);
     const prefix = '2024-' + String(m + 1).padStart(2, '0');
@@ -425,6 +435,9 @@ function chooseEvent(id) {
   refresh();
 }
 function setup() {
+  const openMethods = () => { $('methods').open = true; };
+  document.querySelector('nav a[href="#methods"]').addEventListener('click', openMethods);
+  if (location.hash === '#methods') openMethods();
   const categories = (key) => [...records.codes[key].keys()].sort();
   const airports = categories('origin').map((a) => [a, a + ' · ' + (airportNames[a] || a)]);
   const sets = new Set(
@@ -534,12 +547,13 @@ function setup() {
 }
 async function boot() {
   try {
-    const [flightResponse, eventResponse] = await Promise.all([
+    const [flightResponse, eventResponse, comparisonResponse] = await Promise.all([
       fetch('data/flights.csv.gz'),
       fetch('assets/events.json'),
+      fetch('assets/january-comparison.json'),
     ]);
-    if (!flightResponse.ok || !eventResponse.ok)
-      throw new Error('Flight data or event index is unavailable.');
+    if (!flightResponse.ok || !eventResponse.ok || !comparisonResponse.ok)
+      throw new Error('A dashboard data file is unavailable.');
     const blob = await flightResponse.blob();
     const signature = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
     // Some hosts transparently decode gzip. Detect its signature to avoid decoding twice.
@@ -549,6 +563,7 @@ async function boot() {
         : await blob.text();
     records = parseFlights(csv);
     events = await eventResponse.json();
+    januaryComparison = await comparisonResponse.json();
     setup();
     $('load').hidden = true;
     $('workspace').hidden = false;

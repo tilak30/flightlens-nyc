@@ -133,6 +133,7 @@ button:disabled { opacity: 0.55; cursor: default; }
   margin: 4px 0 8px; padding: 7px 10px; border-left: 2px solid #628491; background: #edf3f4;
   font-size: 0.875rem; line-height: 1.42; color: var(--ink); font-weight: 600;
 }
+.rank-interval { display: block; margin-top: 3px; font-weight: 400; }
 .chart-readout:empty { display: none; }
 .chart-note { margin: 5px 0; font-size: 0.8125rem; }
 .data-table { margin-top: 8px; font-size: 0.8125rem; }
@@ -147,6 +148,8 @@ button:disabled { opacity: 0.55; cursor: default; }
 .pin-info { margin: 3px 0; font-size: 0.8125rem; }
 .pin-info b { color: var(--ink); }
 .events, .methods { margin-top: 14px; }
+.methods > summary { cursor: pointer; color: var(--blue); }
+.methods > summary h2 { display: inline; font-size: 1.05rem; }
 .event-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 9px; }
 .event-grid > div + div { border-left: 1px solid var(--line); padding-left: 20px; }
 .event-grid p, .method-grid p { margin: 5px 0 9px; }

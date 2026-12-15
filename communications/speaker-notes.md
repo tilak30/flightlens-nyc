@@ -18,7 +18,7 @@ Allow about five minutes, including clicks. Start on slide 1. Keep the dashboard
 
 “Here’s what that choice does to the rankings. In January, Newark had the lowest late share among completed flights, at 20.38 percent. Once I count cancellations and diversions, Newark has the highest disruption share, at 26.12 percent. This table shows the difference clearly. There were 706 cancellations and 28 diversions.
 
-“The lead over JFK on disruption was only 0.40 percentage points. I also reran the comparison without January 16, the region’s most disrupted day. Newark still had the lowest completed-flight late rate and the highest disruption rate. I can click Newark to filter the other views and still see JFK and LaGuardia on this chart.”
+“The observed lead over JFK on disruption was 0.40 percentage points. The 95 percent matched date-block interval spans minus 2.94 to plus 3.80 percentage points, so the observed lead does not establish an underlying difference. I also reran the comparison without January 16, the region’s most disrupted day. Newark still had the lowest completed-flight late rate and the highest disruption rate. I can click Newark to filter the other views and still see JFK and LaGuardia on this chart.”
 
 ## 1:45–2:35 · Slide 6 · Normalize a spike
 

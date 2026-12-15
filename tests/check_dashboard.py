@@ -97,6 +97,27 @@ def check(page, database):
     verify_summary(page, measures(database))
     assert not page.locator("#filter-panel").evaluate("node => node.open")
     assert "Full-year overview" in page.locator("#filter-context").inner_text()
+    methods = page.locator("#methods")
+    assert not methods.evaluate("node => node.open")
+    page.get_by_role("link", name="Methods", exact=True).press("Enter")
+    assert methods.evaluate("node => node.open")
+    methods.locator("summary").press("Enter")
+    assert not methods.evaluate("node => node.open")
+    snow = page.locator("#time-chart [data-event-id='snow-ice-jan16']")
+    marker_y = snow.locator("circle").first.get_attribute("cy")
+    snow.hover()
+    assert "Snow and ice" in page.locator("#tooltip").inner_text()
+    snow.click()
+    assert page.locator("#event").input_value() == "snow-ice-jan16"
+    page.select_option("#mode", "relative")
+    assert snow.locator("circle").first.get_attribute("cy") != marker_y
+    page.click("#reset")
+    assert page.locator("#time-chart rect[data-window='delta-outage-jul19']").count() == 1
+    window_label = page.locator("#time-chart [data-event-id='delta-outage-jul19']")
+    assert "Jul 19–Jul 23" in window_label.text_content()
+    window_label.click()
+    assert page.locator("#carrier").input_value() == "DL"
+    page.click("#reset")
     page.locator("#filter-panel > summary").press("Enter")
     assert page.locator("#filter-panel").evaluate("node => node.open")
     print("PASS  All three airports agree with independent SQL counts, both rates and P90.")
@@ -129,8 +150,11 @@ def check(page, database):
     assert page.locator("#airport").input_value() == ""
     assert page.locator("#clear-pins").is_disabled()
     assert "EWR moves from rank 1 to 3" in page.locator("#rank-insight").inner_text()
+    assert "0.40 percentage points" in page.locator(".rank-interval").inner_text()
+    assert "−2.94 to +3.80 pp" in page.locator(".rank-interval").inner_text()
     verify_summary(page, measures(database, "date <= '2024-01-31'"))
     page.select_option("#group", "carrier")
+    assert page.locator(".rank-interval").count() == 0
     page.select_option("#group", "origin")
     page.select_option("#sort", "disruption")
     ranking = table(page, "rank-table").all()
@@ -154,6 +178,11 @@ def check(page, database):
     february_midnight = page.locator("#heat-chart rect[data-tooltip^='Feb · 00:00']")
     assert "No scheduled flights" in january_midnight.get_attribute("data-tooltip")
     assert "Outside" in february_midnight.get_attribute("data-tooltip")
+    assert january_midnight.get_attribute("fill") == "url(#no-service)"
+    assert february_midnight.get_attribute("fill") != january_midnight.get_attribute("fill")
+    heat_rows = table(page, "heat-table").all()
+    assert cells(heat_rows[0])[-2:] == ["—", "Within selection"]
+    assert cells(heat_rows[24])[-2:] == ["—", "Outside selection"]
     page.click("#all-groups")
     assert page.locator("#airport").input_value() == ""
     verify_summary(page, measures(database, "date <= '2024-01-31'"))

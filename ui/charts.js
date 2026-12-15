@@ -150,7 +150,7 @@ export function timeChart(result, mode, events, peak, selectDates) {
     );
   const left = 41,
     right = w - 10,
-    top = 31,
+    top = 41,
     base = height - 23;
   const X = (i) => left + ((right - left) * i) / (ISO.length - 1),
     value = (d) => (mode === 'relative' ? d.delta : recordedRate(d));
@@ -162,8 +162,8 @@ export function timeChart(result, mode, events, peak, selectDates) {
   txt(svg, keyStart + 19, 12, relative ? 'Baseline difference' : 'Disruption rate');
   if (events.length) {
     const eventKey = keyStart + (relative ? 126 : 103);
-    rect(svg, eventKey, 4, 5, 8, { rx: 1, fill: ink });
-    txt(svg, eventKey + 10, 12, 'Documented event');
+    draw('circle', { cx: eventKey + 4, cy: 8, r: 3.8, fill: 'white', stroke: ink, 'stroke-width': 2 }, svg);
+    txt(svg, eventKey + 14, 12, 'Event day');
   }
   const highest = Math.max(0, ...values);
   const lowest = relative ? Math.min(0, ...values) : 0;
@@ -180,6 +180,14 @@ export function timeChart(result, mode, events, peak, selectDates) {
     });
     const label = relative ? (pc > 0 ? '+' : '') + pc + ' pp' : pc + '%';
     txt(svg, left - 5, y + 3, label, { 'text-anchor': 'end' });
+  }
+  const halfDay = (right - left) / 730;
+  for (const event of events.filter((event) => event.start !== event.end)) {
+    const x1 = Math.max(left, X(ISO.indexOf(event.start)) - halfDay);
+    const x2 = Math.min(right, X(ISO.indexOf(event.end)) + halfDay);
+    rect(svg, x1, top, x2 - x1, base - top, {
+      fill: '#c3b4d7', opacity: 0.55, 'pointer-events': 'none', 'data-window': event.id,
+    });
   }
   let path = '',
     inRun = false;
@@ -206,7 +214,6 @@ export function timeChart(result, mode, events, peak, selectDates) {
       txt(svg, x, base + 16, m, { 'text-anchor': 'middle' });
     }
   });
-  const halfDay = (right - left) / 730;
   if (result.start > 0)
     rect(svg, left, top, Math.max(0, X(result.start) - halfDay - left), base - top, {
       fill: '#e4e9eb',
@@ -253,7 +260,8 @@ export function timeChart(result, mode, events, peak, selectDates) {
     opacity: 0.3,
     visibility: 'hidden',
   });
-  const active = rect(svg, left, top, right - left, base - top, {
+  const interactions = draw('g', {}, svg);
+  const active = rect(interactions, left, top, right - left, base - top, {
     fill: 'transparent',
     style: 'cursor:crosshair;touch-action:none',
   });
@@ -263,19 +271,30 @@ export function timeChart(result, mode, events, peak, selectDates) {
     return Math.max(0, Math.min(365, Math.round(((local - left) / (right - left)) * 365)));
   };
   let first = null;
-  active.addEventListener('pointerdown', (e) => {
+  let pressedEvent = null;
+  let downX = 0, downY = 0;
+  interactions.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
+    pressedEvent = e.target.closest('[data-event-id]')?.dataset.eventId;
+    downX = e.clientX;
+    downY = e.clientY;
     first = dayAt(e);
     active.setPointerCapture(e.pointerId);
     hideTip();
   });
-  active.addEventListener('pointermove', (e) => {
+  interactions.addEventListener('pointermove', (e) => {
     const i = dayAt(e),
       d = result.daily[i];
     if (first !== null) {
       brush.setAttribute('x', X(Math.min(first, i)));
       brush.setAttribute('width', Math.max(2, Math.abs(X(first) - X(i))));
       brush.setAttribute('visibility', 'visible');
+      return;
+    }
+    const eventMark = e.target.closest('[data-event-id]');
+    if (eventMark) {
+      hoverLine.setAttribute('visibility', 'hidden');
+      tip(e, eventMark.dataset.tooltip);
       return;
     }
     hoverLine.setAttribute('x1', X(i));
@@ -294,43 +313,56 @@ export function timeChart(result, mode, events, peak, selectDates) {
         pp(d.delta)
     );
   });
-  active.addEventListener('pointerup', (e) => {
+  interactions.addEventListener('pointerup', (e) => {
     if (first === null) return;
     const i = dayAt(e),
       a = first;
     first = null;
     if (active.hasPointerCapture(e.pointerId)) active.releasePointerCapture(e.pointerId);
     hideTip();
-    selectDates(ISO[Math.min(i, a)], ISO[Math.max(i, a)]);
+    if (pressedEvent && Math.hypot(e.clientX - downX, e.clientY - downY) < 4) {
+      $('event').value = pressedEvent;
+      $('event').dispatchEvent(new Event('change'));
+      $('event').focus();
+    } else {
+      selectDates(ISO[Math.min(i, a)], ISO[Math.max(i, a)]);
+    }
   });
-  active.addEventListener('pointercancel', () => {
+  interactions.addEventListener('pointercancel', () => {
     first = null;
     brush.setAttribute('visibility', 'hidden');
     hideTip();
   });
-  active.addEventListener('pointerleave', () => {
+  interactions.addEventListener('pointerleave', () => {
     hoverLine.setAttribute('visibility', 'hidden');
     hideTip();
   });
   for (const event of events) {
-    const x = X(ISO.indexOf(event.start)),
-      x2 = X(ISO.indexOf(event.end));
-    const mark = rect(svg, x - 2, top - 10, Math.max(4, x2 - x + 4), 8, {
-      rx: 1,
-      fill: ink,
-      class: 'svg-hit',
-    });
-    tooltip(mark, dayLabel(event.start) + ' · ' + event.title + '. Select event.');
-    mark.addEventListener('click', () => {
-      $('event').value = event.id;
-      $('event').dispatchEvent(new Event('change'));
-      $('event').focus();
-    });
+    const start = ISO.indexOf(event.start);
+    const x = X(start);
+    const date = dayLabel(event.start);
+    const daily = value(result.daily[start]);
+    const singleDay = event.start === event.end;
+    if (singleDay && daily === null) continue;
+    const mark = draw('g', { 'data-event-id': event.id, class: 'svg-hit' }, interactions);
+    if (singleDay) {
+      draw('circle', { cx: x, cy: Y(daily), r: 4.1, fill: 'white', stroke: ink, 'stroke-width': 2 }, mark);
+      draw('circle', { cx: x, cy: Y(daily), r: 7, fill: 'transparent' }, mark);
+      mark.dataset.tooltip = date + ' · ' + (relative ? pp(daily) : pct(daily)) + ' · ' + event.title + '. Select for evidence.';
+    } else {
+      const end = dayLabel(event.end);
+      const label = date + '–' + end + ' window';
+      const xMid = (x + X(ISO.indexOf(event.end))) / 2;
+      line(mark, xMid, top - 10, xMid, top, { stroke: '#705983' });
+      txt(mark, xMid, top - 13, label, { 'text-anchor': 'middle', fill: '#593e70', 'font-weight': 650 });
+      rect(mark, xMid - 50, top - 24, 100, 16, { fill: 'transparent' });
+      mark.dataset.tooltip = label + ' · ' + event.title + '. Select for evidence.';
+    }
   }
 }
 // Stable rate thresholds retain detail in the typical 0–40% range across selections.
 const thresholds = [0, 0.1, 0.2, 0.3, 0.4, 0.6];
-const shades = ['#eaf3f1', '#c9e2e1', '#9bc9cd', '#68a9b5', '#367f95', '#114b64'];
+const shades = ['#d6f2db', '#a4dbbf', '#6ebeb0', '#409da1', '#267784', '#124d65'];
 export function heatChart(cells, filter, selectCell) {
   const rh = $('timing').classList.contains('chart-expanded') ? 24 : 14,
     h = 77 + 12 * rh,
@@ -350,7 +382,7 @@ export function heatChart(cells, filter, selectCell) {
       defs
     );
   rect(pat, 0, 0, 5, 5, { fill: '#f6f6f3' });
-  line(pat, 0, 5, 5, 0, { stroke: '#b2b6b1', 'stroke-width': 0.8 });
+  line(pat, 0, 5, 5, 0, { stroke: '#828781', 'stroke-width': 0.8 });
   for (let i = 0; i < 24; i += w < 420 ? 4 : 3)
     txt(svg, left + cw * (i + 0.5), 14, String(i).padStart(2, '0'), { 'text-anchor': 'middle' });
   MONTHS.forEach((m, i) => txt(svg, left - 5, top + rh * (i + 0.5) + 4, m, { 'text-anchor': 'end' }));
@@ -360,7 +392,7 @@ export function heatChart(cells, filter, selectCell) {
       month = Math.floor(i / 24);
     const inScope = heatCellInScope(month, hour, filter);
     const cell = rect(svg, left + cw * hour, top + rh * month, cw - 0.9, rh - 0.8, {
-      fill: !inScope ? '#e4e7e9' : p === null ? 'url(#no-service)' : shades[thresholds.findLastIndex((t) => p >= t)],
+      fill: !inScope ? '#ededed' : p === null ? 'url(#no-service)' : shades[thresholds.findLastIndex((t) => p >= t)],
       class: c.n ? 'svg-hit' : '',
     });
     tooltip(
@@ -395,7 +427,7 @@ export function heatChart(cells, filter, selectCell) {
   rect(svg, left, keyY, 12, 9, { fill: 'url(#no-service)', stroke: grid });
   txt(svg, left + 17, keyY + 9, 'No flights', { 'font-size': 11 });
   if (filter.start > ISO[0] || filter.end < ISO.at(-1) || filter.hour !== '') {
-    rect(svg, left + 90, keyY, 12, 9, { fill: '#e4e7e9', stroke: grid });
+    rect(svg, left + 90, keyY, 12, 9, { fill: '#ededed', stroke: grid });
     txt(svg, left + 107, keyY + 9, 'Outside selection', { 'font-size': 11 });
   }
 }

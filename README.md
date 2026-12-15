@@ -18,7 +18,7 @@ Open **http://127.0.0.1:8050/** in a current Chrome, Edge, Firefox or Safari bro
 
 ## Explore five questions in the dashboard
 
-1. **Find a ranking reversal.** Choose **Explore January** above the shared filters. Sort the airport ranking by each measure and open **Ranking and outcome counts**. EWR changes from the lowest late share among eligible completions (20.38%) to the highest disruption share among scheduled flights (26.12%). Its disruption rate leads JFK by just 0.40 percentage points. Select Newark’s row to follow its flights through the other views while the ranking keeps the other airports in sight.
+1. **Compare two definitions in January.** Choose **Explore January** above the shared filters. Sort the airport ranking by each measure and open **Ranking and outcome counts**. EWR changes from the lowest late share among eligible completions (20.38%) to the highest disruption share among scheduled flights (26.12%). The observed EWR–JFK disruption gap is +0.40 percentage points. The paired-day-block 95% interval spans −2.94 to +3.80 pp, so the data do not establish a durable gap. Select Newark’s row to follow its flights through the other views while the ranking keeps the other airports in sight.
 2. **Normalize a spike.** Reset, select EWR and the August 3 date, then show **Difference from airport baseline (pp)**. The day had 183 disruptions in 305 departures (60.00%). Newark's flight-weighted annual rate was 24.47%, a difference of +35.53 percentage points. The date filter uses the reported flight date. The hour filter uses scheduled local departure time.
 3. **Investigate the evidence.** Select the January 16 snow-and-ice event. Its airport scope is Newark and LaGuardia. Carriers reported weather for 179 of 223 outbound cancellations there. The FAA advisory describes restrictions on inbound traffic. Select the July Delta case to see how the evidence differs for a carrier-wide event.
 4. **Compare a route.** Reset, set destination ORD and airport EWR, and pin the cohort as A. Switch the airport to LGA, keeping ORD, then pin B. Both medians are early. The 90th-percentile arrival delays are +64 and +52 minutes respectively.
@@ -46,9 +46,10 @@ The four coordinated views use a paired-dot ranking, a daily timeline, a month-b
 ```sh
 python -m unittest discover -s tests -v
 python communications/findings.py
+python research/january_comparison.py
 python research/check_event_counts.py
 ```
 
-With Node 22.12+ installed, run `node --test tests/metrics.test.mjs` for browser metric regression tests. Source-file reconciliation and browser interaction tests are documented in [the verification record](docs/review.md). For the data source, field definitions and extraction details, see [the data dictionary](data/README.md).
+With Node 22.12+ installed, run `node --test tests/metrics.test.mjs` for browser metric regression tests. The [submission checklist](docs/submission-checklist.md) maps the final package to the reviewer feedback. Source-file reconciliation and browser interaction tests are documented in [the verification record](docs/review.md). For the data source, field definitions and extraction details, see [the data dictionary](data/README.md).
 
 Tilak Bhansali · NYU Tandon School of Engineering · CS-GY 6313 Information Visualization · Fall 2026
