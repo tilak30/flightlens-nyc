@@ -248,9 +248,9 @@ def slides():
     s.slidefinish()
     y=s.slide("What FlightLens adds","09   /   Conclusion")
     s.p(48,143,845,"Counting cancellations and diversions moved Newark from the lowest late share to the highest disruption share in the January records. The EWR–JFK gap was 0.40 percentage points and its interval crossed zero.",29,41,INK,"Serif")
-    s.line(48,298,912,298)
+    s.line(48,312,912,312)
     s.p(48,326,849,"On the same route to Chicago, Newark’s 90th-percentile arrival delay exceeded LaGuardia’s by 12 minutes even though both medians were early.",20,30,INK)
-    s.p(48,424,865,f"Reviewer feedback shaped the redesign. Aggregation took {BENCH[0]['median_ms']:.1f} ms median at 415K rows and {BENCH[-1]['median_ms']:.1f} ms at 1.66M rows (repeated data).",15,21,MUTED)
+    s.p(48,424,865,f"Median aggregation time was {BENCH[0]['median_ms']:.1f} ms at 415K rows and {BENCH[-1]['median_ms']:.1f} ms at 1.66M repeated rows.",15,21,MUTED)
     s.p(48,470,850,link("Open the live dashboard",LIVE)+"  /  Run locally with python app.py",14,20,MUTED)
     s.slidefinish();s.save()
 
