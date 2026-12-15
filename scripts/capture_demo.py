@@ -101,10 +101,12 @@ def screenshot_workflow(page: Page, output: Path) -> None:
     page.evaluate("window.scrollTo(0, 0)")
     page.screenshot(path=output / "overview.png")
     save_card(page, "#timing", output / "heatmap.png")
+    save_card(page, "#heat-chart svg", output / "heatmap-plot.png")
 
     date_value(page, "end", "2024-01-31")
     expect_total(page, "32,347")
     save_card(page, "#ranking", output / "ranking-january.png")
+    save_card(page, "#rank-chart svg", output / "ranking-plot.png")
 
     reset(page)
     select(page, "airport", "EWR")
@@ -125,6 +127,7 @@ def screenshot_workflow(page: Page, output: Path) -> None:
     page.mouse.move(1, 1)
     tip.wait_for(state="hidden")
     card.screenshot(path=output / "timeline-normalized.png", animations="disabled")
+    save_card(page, "#time-chart svg", output / "timeline-plot.png")
 
     reset(page)
     select(page, "carrier", "DL")
@@ -148,6 +151,7 @@ def screenshot_workflow(page: Page, output: Path) -> None:
     page.locator("#pinB").click()
     settle(page)
     save_card(page, "#tails", output / "distribution-ord.png")
+    save_card(page, "#hist-chart svg", output / "distribution-plot.png")
 
 
 def inspect_browser(browser, url: str, output: Path, axe: Path | None) -> dict:
@@ -211,6 +215,12 @@ def inspect_browser(browser, url: str, output: Path, axe: Path | None) -> dict:
             report["mobile_axe"] = audit_accessibility(page, axe)
         filter_panel = page.locator("#filter-panel")
         assert not filter_panel.evaluate("element => element.open")
+        legend = page.locator("#heat-chart svg")
+        for label in ("0–<10%", "10–<20%", "20–<30%", "30–<40%", "40–<60%", "60–100%"):
+            item = legend.get_by_text(label, exact=True)
+            assert item.count() == 1
+            box = item.bounding_box()
+            assert box and 0 <= box["x"] and box["x"] + box["width"] <= width
         filter_panel.locator("summary").tap()
         select(page, "airport", "LGA")
         expect_total(page, "162,432")

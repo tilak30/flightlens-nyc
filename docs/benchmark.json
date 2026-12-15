@@ -7,18 +7,35 @@
   "benchmark": [
     {
       "flights": 414759,
-      "median_ms": 24.8,
-      "p95_ms": 27.2
+      "median_ms": 28.3,
+      "p95_ms": 38.5
     },
     {
       "flights": 829518,
-      "median_ms": 54,
-      "p95_ms": 58.1
+      "median_ms": 54.1,
+      "p95_ms": 73
     },
     {
       "flights": 1659036,
-      "median_ms": 111.9,
-      "p95_ms": 120.9
+      "median_ms": 112.9,
+      "p95_ms": 126
+    }
+  ],
+  "carrier_benchmark": [
+    {
+      "flights": 414759,
+      "median_ms": 29,
+      "p95_ms": 35.7
+    },
+    {
+      "flights": 829518,
+      "median_ms": 58.4,
+      "p95_ms": 63.4
+    },
+    {
+      "flights": 1659036,
+      "median_ms": 119.6,
+      "p95_ms": 133.4
     }
   ]
 }

@@ -15,12 +15,12 @@ Final Project · December 17, 2026
 
 | Request | Response to verify |
 |---|---|
-| Explain where events came from | The report and `research/evidence.md` describe the curated FAA and carrier source catalogue, its selection limits, and what dates and geographic scope tell us. |
-| Qualify the January ranking | The report and dashboard give the observed +0.40 pp gap and a −2.94 to +3.80 pp paired three-day-block interval. `research/january_comparison.py` reproduces the comparison. |
+| Explain where events came from | The report and `research/evidence.md` describe the curated FAA and carrier source catalogue, the unrecorded discovery order, and how documented dates and scope are matched to flights. |
+| Qualify the January ranking | The report and dashboard show intervals for both Newark–JFK measures, and the analysis checks all six pairwise contrasts. `research/january_comparison.py` reproduces the comparison. |
 | Justify the small airport ranking | The three airports define the NYC study scope. The annotation carries the key result and the ranking offers a carrier breakdown. |
 | Show events in the timeline | Dated event markers and ranges link the plot to evidence with the source, applicable airport or carrier, and date window. |
 | Show details on demand | Filters, data tables, and Methods open when needed. The larger timeline and heatmap views remain available. |
-| Improve the heatmap | The new palette separates the lower ranges more clearly. Missing and excluded cells use distinct encodings, and exact counts are available in the table. |
+| Improve the heatmap | All six ranges are labeled. Missing cells are hatched and excluded cells are dotted, and exact counts are available in the table. |
 | Use one version of the project | FlightLens is the project name on the report, slides and code. The published build and archived code use the same dashboard files. |
 | Expand related work | The report compares its two denominators with published BTS on-time performance measures and explains how visualization research informed the design. |
 

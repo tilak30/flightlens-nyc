@@ -179,11 +179,13 @@ function renderCharts() {
   const isJanuaryComparison = dimension === 'origin' && !f.origin && !f.carrier &&
     !f.dest && f.hour === '' && f.start === '2024-01-01' && f.end === '2024-01-31';
   if (isJanuaryComparison) {
-    const { gap_pp: gap, interval_pp: bounds, confidence_level: level } = januaryComparison;
+    const comparison = januaryComparison.pairwise['EWR-JFK'];
     const bound = (x) => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(2);
-    insight.append(el('span', 'In January, EWR exceeded JFK by ' + gap.toFixed(2) +
-      ' percentage points. The ' + Math.round(level * 100) + '% paired date-block bootstrap interval (' +
-      bound(bounds[0]) + ' to ' + bound(bounds[1]) + ' pp) includes zero.', 'rank-interval'));
+    const summarize = ({ gap_pp, interval_pp }) =>
+      bound(gap_pp) + ' pp (' + interval_pp.map(bound).join(' to ') + ' pp)';
+    insight.append(el('span', 'EWR minus JFK, observed gaps and 95% date-block intervals. ' +
+      'Completed late: ' + summarize(comparison.completed_late) + '. Disrupted: ' +
+      summarize(comparison.disruption) + '. Both intervals include zero.', 'rank-interval'));
   }
   const relative = $('mode').value === 'relative';
   const peak = peakIndex(result, relative);

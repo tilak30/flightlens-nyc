@@ -6,6 +6,10 @@
     -2.9368,
     3.7973
   ],
+  "noncircular_interval_pp": [
+    -3.1067,
+    3.8209
+  ],
   "block_days": 3,
   "replicates": 20000,
   "confidence_level": 0.95,
@@ -18,5 +22,79 @@
       -3.3398,
       4.5586
     ]
+  },
+  "pairwise": {
+    "EWR-JFK": {
+      "disruption": {
+        "gap_pp": 0.3997,
+        "interval_pp": [
+          -2.9368,
+          3.7973
+        ],
+        "noncircular_interval_pp": [
+          -3.1067,
+          3.8209
+        ]
+      },
+      "completed_late": {
+        "gap_pp": -2.9639,
+        "interval_pp": [
+          -6.2871,
+          0.2188
+        ],
+        "noncircular_interval_pp": [
+          -6.5355,
+          0.0631
+        ]
+      }
+    },
+    "EWR-LGA": {
+      "disruption": {
+        "gap_pp": 0.6085,
+        "interval_pp": [
+          -3.3439,
+          4.085
+        ],
+        "noncircular_interval_pp": [
+          -3.606,
+          4.0666
+        ]
+      },
+      "completed_late": {
+        "gap_pp": -1.3506,
+        "interval_pp": [
+          -4.6852,
+          1.1762
+        ],
+        "noncircular_interval_pp": [
+          -4.9828,
+          1.0405
+        ]
+      }
+    },
+    "JFK-LGA": {
+      "disruption": {
+        "gap_pp": 0.2088,
+        "interval_pp": [
+          -2.1535,
+          2.4255
+        ],
+        "noncircular_interval_pp": [
+          -2.2437,
+          2.4019
+        ]
+      },
+      "completed_late": {
+        "gap_pp": 1.6133,
+        "interval_pp": [
+          -0.4029,
+          3.5539
+        ],
+        "noncircular_interval_pp": [
+          -0.489,
+          3.5906
+        ]
+      }
+    }
   }
 }

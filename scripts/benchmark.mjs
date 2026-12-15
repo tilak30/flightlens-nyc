@@ -23,9 +23,8 @@ function repeatedRows(factor) {
   return rows;
 }
 
-function measure(factor) {
-  const rows = factor === 1 ? baseline : repeatedRows(factor);
-  const run = () => analyze(rows, filter, 'origin');
+function measure(rows, factor, groupBy) {
+  const run = () => analyze(rows, filter, groupBy);
   for (let i = 0; i < 5; i++) run();
   const times = [];
   for (let i = 0; i < repeats; i++) {
@@ -40,8 +39,12 @@ function measure(factor) {
   return { flights: rows.length, median_ms: percentile(.5), p95_ms: percentile(.95) };
 }
 
+const sizes = [1, 2, 4].map((factor) => ({
+  factor, rows: factor === 1 ? baseline : repeatedRows(factor),
+}));
 console.log(JSON.stringify({
   platform: platform() + '/' + arch(), node: process.version,
   cpu: cpus()[0]?.model, repeats, gzip_bytes: file.length,
-  benchmark: [1, 2, 4].map(measure),
+  benchmark: sizes.map(({ rows, factor }) => measure(rows, factor, 'origin')),
+  carrier_benchmark: sizes.map(({ rows, factor }) => measure(rows, factor, 'carrier')),
 }, null, 2));

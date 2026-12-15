@@ -2,7 +2,7 @@
 
 An interactive study of 414,759 reported U.S. domestic departures from Newark, JFK and LaGuardia in 2024. It follows one question from the airport rankings into the flight records. Does the answer change when cancelled and diverted flights count?
 
-[Open the live dashboard](https://tilak30.github.io/flightlens-nyc/) · [Final report](deliverables/FlightLens_Final_Report.pdf) · [Presentation slides](deliverables/FlightLens_Presentation.pdf) · [Speaker notes](communications/speaker-notes.md)
+[Open the live dashboard](https://tilak30.github.io/flightlens-nyc/) · [Final report](deliverables/FlightLens_Final_Report.pdf) · [Presentation slides](deliverables/FlightLens_Presentation.pdf) · [Live demo walkthrough](communications/FlightLens_Demo_Walkthrough.md)
 
 [Approved proposal](deliverables/FlightLens_Final_Project_Proposal_Tilak_Bhansali.pdf) · [Evaluation and performance](docs/evaluation.md) · [Submission checklist](docs/submission-checklist.md)
 

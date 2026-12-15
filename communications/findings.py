@@ -46,6 +46,13 @@ def get_findings():
                         and r["date"] != "2024-01-16")
         for airport in AIRPORTS
     }
+    data["dl_outside"] = select(
+        lambda r: r["carrier"] == "DL" and not "2024-07-19" <= r["date"] <= "2024-07-23"
+    )
+    data["ord_ua"] = {
+        a: select(lambda r: r["origin"] == a and r["dest"] == "ORD" and r["carrier"] == "UA")
+        for a in ("EWR", "LGA")
+    }
     data["ord"]={a:select(lambda r:r["origin"]==a and r["dest"]=="ORD") for a in ("EWR","LGA")}
     data["jan16_weather_cancellations"]=sum(r["date"]=="2024-01-16" and r["outcome"]=="cancelled" and r["cancel_code"]=="B" for r in rows)
     window=[r for r in rows if r["date"]=="2024-01-16" and r["origin"] in {"EWR","LGA"}]

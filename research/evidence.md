@@ -15,7 +15,7 @@ The contribution is an inspectable comparison of reliability definitions. A read
 
 ## Event evidence and geographic scope
 
-The catalogue contains five purposively selected, dated examples from carrier or FAA records. Entries cover winter weather, carrier technology failure and summer traffic management. An unlabelled spike can still be important. A date match establishes when the events overlapped. Direct attribution to a particular flight would require linked operational records identifying that event. BTS's cause categories can span multiple events and initiating circumstances [1, 8].
+The final catalogue is a curated case set. Each entry starts with a dated FAA advisory or carrier filing, then uses the documented dates and airport or carrier scope to inspect the corresponding BTS records. The project records do not establish whether a chart spike or a source first prompted each original example. The assembled list therefore makes no claim of preselection before exploration. May 23 and August 9 are two of the highest regionwide disruption days and remain unannotated in this catalogue. Entries cover winter weather, carrier technology failure and summer traffic management. An unlabelled spike can still be important. A date match establishes when the events overlapped. Direct attribution to a particular flight would require linked operational records identifying that event. BTS's cause categories can span multiple events and initiating circumstances [1, 8].
 
 | Local dates in 2024 | Source and documented event | Permissible reading for NYC departures |
 |---|---|---|

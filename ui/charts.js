@@ -362,7 +362,8 @@ export function timeChart(result, mode, events, peak, selectDates) {
 }
 // Stable rate thresholds retain detail in the typical 0–40% range across selections.
 const thresholds = [0, 0.1, 0.2, 0.3, 0.4, 0.6];
-const shades = ['#d6f2db', '#a4dbbf', '#6ebeb0', '#409da1', '#267784', '#124d65'];
+const shades = ['#d9f4e3', '#a6dcbc', '#6ebeb0', '#409da1', '#267784', '#124d65'];
+const heatLabels = ['0–<10%', '10–<20%', '20–<30%', '30–<40%', '40–<60%', '60–100%'];
 export function heatChart(cells, filter, selectCell) {
   const rh = $('timing').classList.contains('chart-expanded') ? 24 : 14,
     h = 77 + 12 * rh,
@@ -383,6 +384,13 @@ export function heatChart(cells, filter, selectCell) {
     );
   rect(pat, 0, 0, 5, 5, { fill: '#f6f6f3' });
   line(pat, 0, 5, 5, 0, { stroke: '#828781', 'stroke-width': 0.8 });
+  const excluded = draw(
+    'pattern',
+    { id: 'outside-selection', width: 5, height: 5, patternUnits: 'userSpaceOnUse' },
+    defs
+  );
+  rect(excluded, 0, 0, 5, 5, { fill: '#f1f1f1' });
+  draw('circle', { cx: 2.5, cy: 2.5, r: 0.65, fill: '#6c7780' }, excluded);
   for (let i = 0; i < 24; i += w < 420 ? 4 : 3)
     txt(svg, left + cw * (i + 0.5), 14, String(i).padStart(2, '0'), { 'text-anchor': 'middle' });
   MONTHS.forEach((m, i) => txt(svg, left - 5, top + rh * (i + 0.5) + 4, m, { 'text-anchor': 'end' }));
@@ -392,7 +400,7 @@ export function heatChart(cells, filter, selectCell) {
       month = Math.floor(i / 24);
     const inScope = heatCellInScope(month, hour, filter);
     const cell = rect(svg, left + cw * hour, top + rh * month, cw - 0.9, rh - 0.8, {
-      fill: !inScope ? '#ededed' : p === null ? 'url(#no-service)' : shades[thresholds.findLastIndex((t) => p >= t)],
+      fill: !inScope ? 'url(#outside-selection)' : p === null ? 'url(#no-service)' : shades[thresholds.findLastIndex((t) => p >= t)],
       class: c.n ? 'svg-hit' : '',
     });
     tooltip(
@@ -419,15 +427,16 @@ export function heatChart(cells, filter, selectCell) {
   const bw = Math.min((w - left - 15) / 6, 53);
   shades.forEach((v, i) => {
     rect(svg, left + bw * i, ly, bw, 7, { fill: v });
-    txt(svg, left + bw * i, ly + 19, i === 5 ? '60–100%' : thresholds[i] * 100 + '%', {
-      'font-size': 10,
+    txt(svg, left + bw * (i + 0.5), ly + 19, heatLabels[i], {
+      'font-size': bw < 44 ? 8 : 10,
+      'text-anchor': 'middle',
     });
   });
   const keyY = ly + 26;
   rect(svg, left, keyY, 12, 9, { fill: 'url(#no-service)', stroke: grid });
   txt(svg, left + 17, keyY + 9, 'No flights', { 'font-size': 11 });
   if (filter.start > ISO[0] || filter.end < ISO.at(-1) || filter.hour !== '') {
-    rect(svg, left + 90, keyY, 12, 9, { fill: '#ededed', stroke: grid });
+    rect(svg, left + 90, keyY, 12, 9, { fill: 'url(#outside-selection)', stroke: grid });
     txt(svg, left + 107, keyY + 9, 'Outside selection', { 'font-size': 11 });
   }
 }

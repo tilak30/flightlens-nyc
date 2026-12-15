@@ -150,8 +150,10 @@ def check(page, database):
     assert page.locator("#airport").input_value() == ""
     assert page.locator("#clear-pins").is_disabled()
     assert "EWR moves from rank 1 to 3" in page.locator("#rank-insight").inner_text()
-    assert "0.40 percentage points" in page.locator(".rank-interval").inner_text()
-    assert "−2.94 to +3.80 pp" in page.locator(".rank-interval").inner_text()
+    january_intervals = page.locator(".rank-interval").inner_text()
+    assert "Completed late: −2.96 pp (−6.29 to +0.22 pp)" in january_intervals
+    assert "Disrupted: +0.40 pp (−2.94 to +3.80 pp)" in january_intervals
+    assert "Both intervals include zero" in january_intervals
     verify_summary(page, measures(database, "date <= '2024-01-31'"))
     page.select_option("#group", "carrier")
     assert page.locator(".rank-interval").count() == 0
