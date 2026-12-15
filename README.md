@@ -2,13 +2,20 @@
 
 An interactive study of 414,759 reported U.S. domestic departures from Newark, JFK and LaGuardia in 2024. It follows one question from the airport rankings into the flight records. Does the answer change when cancelled and diverted flights count?
 
-[Open the private dashboard](https://flightlens-nyc-tilak.beamingbluebird16.chatgpt.site) · [Final report](deliverables/FlightLens_Final_Report.pdf) · [Presentation slides](deliverables/FlightLens_Presentation.pdf) · [Speaker notes](communications/speaker-notes.md)
+[Open the live dashboard](https://tilak30.github.io/flightlens-nyc/) · [Final report](deliverables/FlightLens_Final_Report.pdf) · [Presentation slides](deliverables/FlightLens_Presentation.pdf) · [Speaker notes](communications/speaker-notes.md)
 
-The submitted ZIP gives graders offline access to the same data and views.
+[Approved proposal](deliverables/FlightLens_Final_Project_Proposal_Tilak_Bhansali.pdf) · [Evaluation and performance](docs/evaluation.md) · [Submission checklist](docs/submission-checklist.md)
 
 ## Run the dashboard
 
-Unzip the submission, open a terminal in the folder containing `app.py`, and use Python 3.11 or newer.
+Unzip the submission or clone the repository. Open a terminal in the folder containing `app.py`. The dependencies are Python 3.11+ and a modern browser with JavaScript enabled. The ZIP includes the full reduced dataset and runs offline.
+
+```sh
+git clone https://github.com/tilak30/flightlens-nyc.git
+cd flightlens-nyc
+```
+
+Start the local server from either copy.
 
 ```sh
 python app.py
@@ -28,6 +35,8 @@ Open **http://127.0.0.1:8050/** in a current Chrome, Edge, Firefox or Safari bro
 
 The four coordinated views use a paired-dot ranking, a daily timeline, a month-by-hour heatmap and aligned percentage histograms. Each view has an equivalent data table. Each airport's annual reference uses the same carrier, destination and hour filters. For multi-airport selections, each day's traffic counts determine the weights. An annual reference answers “unusual for this airport?” Changes in runway capacity, weather and schedule composition require other evidence.
 
+The data preparation script uses Python to extract and validate the source records. The browser decompresses the bundled data, stores the analysis columns in typed arrays, and recomputes the linked views when filters change. GitHub Pages serves the same HTML, CSS, JavaScript, and data files.
+
 ## Repository guide
 
 | Location | Contents |
@@ -35,7 +44,7 @@ The four coordinated views use a paired-dot ranking, a daily timeline, a month-b
 | `app.py`, `index.html`, `ui/` | Local Python server and browser application |
 | `data/` | Complete reduced dataset, source URLs, SHA-256 fingerprints, data dictionary and rebuild instructions |
 | `assets/events.json`, `research/` | Five sourced event windows, literature comparisons and scope checks |
-| `scripts/prepare_data.py` | Rebuild the 2024 subset from the twelve official BTS archives |
+| `scripts/prepare_data.py`, `scripts/benchmark.mjs` | Rebuild the BTS subset and measure aggregation at three input sizes |
 | `tests/`, `docs/review.md` | Statistical, source and browser verification with exact reproduction commands |
 | `communications/` | Report and slide generation, reproducible numerical findings, and speaker notes |
 | `docs/media/`, `docs/peer-test.md` | Dashboard screenshots and three tasks for a peer evaluation |
@@ -50,6 +59,6 @@ python research/january_comparison.py
 python research/check_event_counts.py
 ```
 
-With Node 22.12+ installed, run `node --test tests/metrics.test.mjs` for browser metric regression tests. The [submission checklist](docs/submission-checklist.md) maps the final package to the reviewer feedback. Source-file reconciliation and browser interaction tests are documented in [the verification record](docs/review.md). For the data source, field definitions and extraction details, see [the data dictionary](data/README.md).
+With Node 22.12+ installed, run `node --test tests/metrics.test.mjs` for browser metric regression tests and `node scripts/benchmark.mjs` to reproduce the scale benchmark. The [submission checklist](docs/submission-checklist.md) maps the final package to the reviewer feedback. Source-file reconciliation and browser interaction tests are documented in [the verification record](docs/review.md). For the data source, field definitions and extraction details, see [the data dictionary](data/README.md).
 
 Tilak Bhansali · NYU Tandon School of Engineering · CS-GY 6313 Information Visualization · Fall 2026

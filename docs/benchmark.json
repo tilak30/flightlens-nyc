@@ -1,0 +1,24 @@
+{
+  "platform": "linux/x64",
+  "node": "v24.24.0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "repeats": 30,
+  "gzip_bytes": 1976274,
+  "benchmark": [
+    {
+      "flights": 414759,
+      "median_ms": 24.8,
+      "p95_ms": 27.2
+    },
+    {
+      "flights": 829518,
+      "median_ms": 54,
+      "p95_ms": 58.1
+    },
+    {
+      "flights": 1659036,
+      "median_ms": 111.9,
+      "p95_ms": 120.9
+    }
+  ]
+}

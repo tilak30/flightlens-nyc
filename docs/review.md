@@ -37,9 +37,11 @@ python tests/check_dashboard.py
 | Select a carrier event, then an airport event | The Delta event selects reporting carrier DL and July 19–23 and exposes the SEC filing. January 16 selects EWR and LGA. Its daily reference matches independently weighted airport rates, and 179 of 223 cancellations have BTS weather codes. |
 | Select the January 07:00 heatmap cell and brush the timeline | The January filter distinguishes an in-scope 00:00 cell with zero flights from excluded February. The 07:00 cell applies its month and hour to totals. A pointer drag selects a contiguous date interval whose totals, both rates and P90 match SQL. |
 | Select LGA departures to HNL, then reset | The empty selection yields zero scheduled and undefined rates/P90. Reset restores the full inventory and removes the empty-state message. |
+| Hover and leave the July 18:00 cell | Exactly one tooltip appears and clears when the pointer leaves. |
+| Expand and collapse charts with an active selection | Destination, dates and airport-baseline mode persist. |
 | Compare recorded and airport-adjusted peak days for February flights to Charlotte | Switching modes moves the highlighted day from February 17 (17/28, 60.7% disrupted) to February 13 (20/33, 60.6% disrupted, +38.2 percentage points above its airport-weighted reference). The independent aggregate selects the same two days. |
 
-The independent run passed all seven workflows and recorded no page-level JavaScript exceptions. The automated suite tests a fixed dataset and specified paths; general user learnability requires observations from participants.
+The independent run passed all nine workflows and recorded no page-level JavaScript exceptions. The automated suite tests a fixed dataset and specified paths; general user learnability requires observations from participants.
 
 An additional clean-directory startup check copied only the application, UI assets and bundled data. The Python server started with third-party package loading disabled (`python -I -S app.py`) from outside that directory. Chromium loaded the 414,759 records and all four charts while its network policy allowed only the local server.
 

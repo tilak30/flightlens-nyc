@@ -7,9 +7,9 @@ Final Project · December 17, 2026
 
 - [ ] Upload the final report PDF. Its cover carries the course, section, instructor, project title, student name, and date. Update the date if submitting on a different day.
 - [ ] Upload the revised ZIP with the dashboard, complete reduced data, requirements, tests, and README. Extract it and run `python app.py` from the project folder. Open the localhost address in the README. Internet access is only necessary for opening external evidence links.
-- [ ] Upload the presentation PDF if the final dropbox requests slides. The posted final instructions list a deck and describe the short video as optional. Follow any later instructor directions for the same final dropbox.
-- [ ] If including a recording, submit a single demo that shows this FlightLens version and runs 2–5 minutes. The previously submitted recording runs 8:02 and ends with EWR vs JFK to ORD. The revised report and slides use EWR vs LGA to ORD. Use only a matching video or the current screenshots in the deck.
-- [ ] Confirm classmates or graders have the intended access before relying on a private URL. The downloadable ZIP works independently of GitHub and the hosted site.
+- [ ] Upload the 10-slide presentation PDF. Include a demo video if required by the instructor’s later instructions.
+- [ ] If including a recording, use one 2–5 minute demo of the final FlightLens build. The report and slides show the Newark vs LaGuardia comparison for ORD.
+- [ ] Include the [public GitHub Pages URL](https://tilak30.github.io/flightlens-nyc/). The ZIP also works offline.
 
 ## Reviewer requests
 
@@ -39,5 +39,7 @@ Run `python -m unittest discover -s tests -v`, `node --test tests/metrics.test.m
 | Innovation (10) | Compare the consequences of using different denominators, and distinguish the measured outcomes from the evidence about why a spike occurred. |
 | Literature (10) | Report pp. 3 and 10 connect DOT/BTS, interactive flight analysis, and graphical perception to the design. |
 | Presentation (10) | The 10-slide deck uses captures from this dashboard. Oral and demo delivery are assessed using the material actually submitted. |
+
+The [evaluation record](evaluation.md) documents two rounds of course feedback, accessibility checks, and a reproducible benchmark at three input sizes.
 
 The 31-day January series limits inference about airport reliability in other periods. The accessibility audit covers automated checks in the tested desktop and mobile states. There is no completed human usability study.

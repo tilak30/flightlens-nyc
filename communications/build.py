@@ -19,6 +19,8 @@ E=json.loads((ROOT/"assets/events.json").read_text())
 J=json.loads((ROOT/"assets/january-comparison.json").read_text())
 JAN_RANGE=f"-{abs(J['interval_pp'][0]):.2f} to +{J['interval_pp'][1]:.2f} pp"
 REPO="https://github.com/tilak30/flightlens-nyc"
+LIVE="https://tilak30.github.io/flightlens-nyc/"
+BENCH=json.loads((ROOT/"docs/benchmark.json").read_text())["benchmark"]
 F=lambda n:f"{n:,}"
 R=lambda n:f"{n:.2f}%"
 LATE_BLUE = "#176684"
@@ -125,7 +127,7 @@ def report():
       ("Audit","communications/findings.py recomputes printed results from the bundled rows. The automated tests check event, data and numerical behavior. Each chart includes its underlying tabular values."),
     ],size=9.5,pad=7)
     y=sub(s,y+18,"Airport normalization","Each airport’s reference equals its full-year disruptions divided by its full-year scheduled flights under the chosen carrier, destination and hour. For a pooled day, FlightLens weights these airport-specific rates by that day’s selected airport flight counts. The normalized value is the observed daily rate minus this reference, in percentage points. Selecting a shorter date interval preserves the full-year reference.",10.6)
-    y=sub(s,y,"Verification","An independent check matched all eight retained fields against the original monthly archives. Seven automated Chromium workflows compared visible values with independently calculated SQL results, including the January reversal, a date brush, fixed airport baselines, pinned ORD cohorts and an empty selection.",10.3)
+    y=sub(s,y,"Verification","An independent check matched all eight retained fields against the original monthly archives. Nine Chromium workflows covered the January reversal, date brushing, airport baselines, pinned ORD cohorts, empty results, chart expansion and tooltip behavior. Independent SQL checked the displayed counts and rates.",10.3)
     y=sub(s,y,"Reproduce the analysis","Extract the submission ZIP, open its root directory in a terminal, and run <b>python app.py</b>. Open <b>http://127.0.0.1:8050</b> in a modern browser. Run <b>python -m unittest discover -s tests</b> for the Python test suite. The README documents data regeneration and additional checks.",10.6)
     s.finish()
 
@@ -156,11 +158,13 @@ def report():
     s.finish()
 
     y=s.page("08   /   Limitations and conclusion","What the evidence supports")
-    y=sub(s,y,"Population and comparison","BTS reporting coverage limits the population to scheduled domestic legs from three origins during 2024. International operations, passenger counts, rebooking delays and missed connections fall outside this dataset. Reporting carriers may differ from the brand on a ticket. Matching a date and destination leaves differences in carrier schedules, aircraft and route frequency.",10.9)
-    y=sub(s,y,"Reading an airport baseline","A percentage-point difference says how much a selected day exceeded that airport’s own flight-weighted norm. Annual references can conceal seasonal patterns. The same year contributes both the investigated day and its reference. A leave-one-week-out or seasonal baseline could test sensitivity. Runway configuration, weather and arrival traffic would require additional operational data before any capacity effect could be estimated.",10.9)
-    y=sub(s,y,"Evidence and uncertainty","We assembled five documented examples from FAA advisories and Delta’s SEC filing. The catalogue covers winter weather, the carrier outage and summer traffic restrictions. It cannot estimate the share of spikes explained by any cause. Local dates can conceal the time a restriction began or ended. To trace an outbound delay to an inbound restriction, the analyst would need the arriving aircraft, its rotation and the time the restriction applied.",10.9)
-    y=sub(s,y,"Evaluation and next use","The reviewed Chromium 140 build displayed the data and fonts in 0.51 seconds on a local desktop run. Nine airport changes took a median 50 ms (45–69 ms), including automation and two animation frames. Automated axe-core checks found zero violations in tested desktop and mobile states. A peer protocol covers the January reversal, baseline and delay tail. Comprehension by first-time users remains untested.",10.9)
-    y=sub(s,y,"Conclusion","Newark had the lowest completed-flight late share and the highest inclusive disruption share in the January records. The EWR–JFK interval includes zero. For flights to Chicago, both Newark and LaGuardia have early medians while Newark has the longer upper tail. These findings illustrate what a traveler or reporter gains by tracing a statistic back to the flights that count.",10.9)
+    y=sub(s,y,"Population and comparison","BTS reporting coverage limits the population to scheduled domestic legs from three origins during 2024. International flights and passenger outcomes fall outside this dataset. Comparisons by route still mix schedules, carriers and aircraft.",10.9)
+    y=sub(s,y,"Reading an airport baseline","The annual baseline includes the day under study and may hide seasonality. Future comparisons could use seasonal or leave-one-week-out references. Testing runway capacity would require configuration, weather and arrival traffic data.",10.9)
+    y=sub(s,y,"Evidence and uncertainty","Five examples from FAA advisories and Delta’s SEC filing provide context for selected spikes. Estimating how an inbound restriction affected outbound flights requires aircraft rotations and the timing of the restrictions.",10.9)
+    y=sub(s,y,"Formative evaluation","Two course reviewers assessed the earlier demo. One found the views intuitive and asked how events were found. The other flagged the small January gap, dense layout and weak heatmap contrast. The revision gives event sources, a paired-day-block interval, larger chart views and details on demand. A first-time user study remains future work.",10.6)
+    first,_,last=BENCH
+    y=sub(s,y,"Performance","Chromium displayed the dashboard in 0.51 seconds locally. Nine airport changes took a median 50 ms, and automated desktop and mobile axe checks reported zero violations in the tested states. The aggregation kernel took "+f"{first['median_ms']:.1f} ms median ({first['p95_ms']:.1f} ms p95) at {F(first['flights'])} rows and {last['median_ms']:.1f} ms ({last['p95_ms']:.1f} ms p95) at {F(last['flights'])} repeated rows. The stress test excludes loading and rendering.",10.6)
+    y=sub(s,y,"Conclusion","Newark changed rank when the January measure included cancellations and diversions. Its gap with JFK remained uncertain. On the Chicago route, both Newark and LaGuardia had early medians, and Newark had the longer upper delay tail.",10.9)
     s.finish()
 
     y=s.page("09   /   References","Sources and reproducibility")
@@ -168,7 +172,7 @@ def report():
         s.label(48,y+2,f"[{i}]",9,TEAL)
         y=s.p(77,y,487,desc+"  "+link(l,u)+".",9.1,13.4)+7
     s.line(48,y+3,564,y+3)
-    y=s.p(48,y+14,516,"The UW "+link("Flight Delays demonstration","https://idl.uw.edu/mosaic-framework-example/flight-delays")+" illustrates Mosaic’s coordinated views. BTS provides the "+link("monthly source archives","https://www.transtats.bts.gov/PREZIP/")+". The submission ZIP includes the reduced data, implementation, source manifest, complete event catalogue and reproduction instructions. "+link("Versioned GitHub repository",REPO)+".",9.6,14.4)
+    y=s.p(48,y+14,516,"The UW "+link("Flight Delays demonstration","https://idl.uw.edu/mosaic-framework-example/flight-delays")+" illustrates Mosaic’s coordinated views. BTS provides the "+link("monthly source archives","https://www.transtats.bts.gov/PREZIP/")+". The submission ZIP includes the reduced data, implementation, source manifest, complete event catalogue and reproduction instructions. "+link("Versioned GitHub repository",REPO)+"  /  "+link("Live dashboard",LIVE)+"  /  "+link("Evaluation",REPO+"/blob/main/docs/evaluation.md")+".",9.6,14.4)
     s.finish()
     s.save()
 
@@ -243,10 +247,11 @@ def slides():
     s.p(610,341,299,"of 26,041 departures scheduled for 19:00–19:59 were disrupted.",17,25,INK)
     s.slidefinish()
     y=s.slide("What FlightLens adds","09   /   Conclusion")
-    s.p(48,143,845,"Counting cancellations and diversions moved Newark from the lowest late share to the highest disruption share in the January records. Its lead over JFK was only 0.40 percentage points.",29,41,INK,"Serif")
+    s.p(48,143,845,"Counting cancellations and diversions moved Newark from the lowest late share to the highest disruption share in the January records. The EWR–JFK gap was 0.40 percentage points and its interval crossed zero.",29,41,INK,"Serif")
     s.line(48,298,912,298)
     s.p(48,326,849,"On the same route to Chicago, Newark’s 90th-percentile arrival delay exceeded LaGuardia’s by 12 minutes even though both medians were early.",20,30,INK)
-    s.p(48,450,850,"Run the submitted dashboard locally with python app.py.",15,20,MUTED)
+    s.p(48,424,865,f"Reviewer feedback shaped the redesign. Aggregation took {BENCH[0]['median_ms']:.1f} ms median at 415K rows and {BENCH[-1]['median_ms']:.1f} ms at 1.66M rows (repeated data).",15,21,MUTED)
+    s.p(48,470,850,link("Open the live dashboard",LIVE)+"  /  Run locally with python app.py",14,20,MUTED)
     s.slidefinish();s.save()
 
 if __name__=="__main__":
