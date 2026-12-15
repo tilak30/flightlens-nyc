@@ -42,12 +42,21 @@ def settle(page: Page) -> None:
     page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
 
 
+def open_filters(page: Page) -> None:
+    panel = page.locator("#filter-panel")
+    if panel.get_attribute("open") is None:
+        panel.locator("summary").click()
+
+
 def select(page: Page, control: str, value: str) -> None:
+    if control in {"airport", "carrier", "dest", "hour"}:
+        open_filters(page)
     page.locator(f"#{control}").select_option(value)
     settle(page)
 
 
 def date_value(page: Page, control: str, value: str) -> None:
+    open_filters(page)
     page.locator(f"#{control}").fill(value)
     page.locator(f"#{control}").dispatch_event("change")
     settle(page)

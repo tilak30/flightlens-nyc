@@ -246,6 +246,7 @@ def check(page, database):
     print(f"PASS  Timeline pointer drag selects {start} to {end}; totals match independent SQL.")
     page.click("#reset")
     verify_summary(page, measures(database))
+    page.locator("#filter-panel > summary").press("Enter")
     page.select_option("#airport", "LGA")
     page.select_option("#dest", "HNL")
     verify_summary(page, measures(database, "origin='LGA' AND dest='HNL'"))
@@ -256,6 +257,7 @@ def check(page, database):
     print("PASS  Empty-cohort rates and P90 are missing; Reset restores all records.")
 
     # The raw and reference-relative maxima differ in this actual filtered cohort.
+    page.locator("#filter-panel > summary").press("Enter")
     page.select_option("#dest", "CLT")
     set_date(page, "#start", "2024-02-01")
     set_date(page, "#end", "2024-02-29")
@@ -275,6 +277,8 @@ def check(page, database):
         assert expanded_button.get_attribute("aria-expanded") == "true"
         expanded = plot.bounding_box()
         assert expanded["width"] > compact["width"] and expanded["height"] > compact["height"]
+        peer = page.locator("#ranking" if title == "timeline" else "#tails")
+        assert abs(peer.bounding_box()["width"] - page.locator(".charts").bounding_box()["width"]) <= 1
         assert page.locator("#dest").input_value() == "CLT"
         assert page.locator("#start").input_value() == "2024-02-01"
         assert page.locator("#mode").input_value() == "relative"
@@ -282,7 +286,18 @@ def check(page, database):
         expanded_button.press("Enter")
         assert button.get_attribute("aria-expanded") == "false"
         assert plot.bounding_box()["width"] == compact["width"]
-    print("PASS  Chart expansion preserves date filters, destination, and the baseline view.")
+    print("PASS  Chart expansion preserves date filters and fills wide rows in reading order.")
+
+    page.get_by_role("button", name="Expand timeline").press("Enter")
+    for selector in ("#rank-table", "#time-table", "#methods"):
+        page.locator(selector + " > summary").press("Enter")
+    assert page.locator("#workspace details[open]").count() >= 4
+    page.click("#reset")
+    assert page.locator("#workspace details[open], .chart-expanded").count() == 0
+    assert page.get_by_role("button", name="Expand timeline").get_attribute("aria-expanded") == "false"
+    assert page.locator("#mode").input_value() == "rate"
+    verify_summary(page, measures(database))
+    print("PASS  Reset closes disclosures, collapses charts, and restores full-year data.")
 
 
 

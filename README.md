@@ -59,6 +59,6 @@ python research/january_comparison.py
 python research/check_event_counts.py
 ```
 
-With Node 22.12+ installed, run `node --test tests/metrics.test.mjs` for browser metric regression tests and `node scripts/benchmark.mjs` to reproduce the scale benchmark. The [submission checklist](docs/submission-checklist.md) maps the final package to the reviewer feedback. Source-file reconciliation and browser interaction tests are documented in [the verification record](docs/review.md). For the data source, field definitions and extraction details, see [the data dictionary](data/README.md).
+With Node 18 or newer installed, run `node --test tests/metrics.test.mjs` for browser metric regression tests and `node scripts/benchmark.mjs` to reproduce the scale benchmark. The [submission checklist](docs/submission-checklist.md) maps the final package to the reviewer feedback. Source-file reconciliation and browser interaction tests are documented in [the verification record](docs/review.md). For the data source, field definitions and extraction details, see [the data dictionary](data/README.md).
 
 Tilak Bhansali · NYU Tandon School of Engineering · CS-GY 6313 Information Visualization · Fall 2026

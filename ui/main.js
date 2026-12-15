@@ -508,15 +508,24 @@ function setup() {
     pins.A = pins.B = null;
     setDates(ISO[0], end);
   }
-  $('reset').addEventListener('click', () => resetFilters(ISO.at(-1)));
-  for (const button of document.querySelectorAll('.chart-expand')) {
+  const expandButtons = [...document.querySelectorAll('.chart-expand')];
+  function setExpanded(button, expanded) {
+    button.closest('.card').classList.toggle('chart-expanded', expanded);
+    const action = expanded ? 'Collapse' : 'Expand';
+    button.textContent = action;
+    button.setAttribute('aria-label', action + ' ' + button.dataset.chart);
+    button.setAttribute('aria-expanded', String(expanded));
+  }
+  $('reset').addEventListener('click', () => {
+    expandButtons.forEach((button) => setExpanded(button, false));
+    $('workspace').querySelectorAll('details[open]').forEach((panel) => (panel.open = false));
+    hideTip();
+    resetFilters(ISO.at(-1));
+  });
+  for (const button of expandButtons) {
     const card = button.closest('.card');
     button.addEventListener('click', () => {
-      const expanded = card.classList.toggle('chart-expanded');
-      const action = expanded ? 'Collapse' : 'Expand';
-      button.textContent = action;
-      button.setAttribute('aria-label', action + ' ' + button.dataset.chart);
-      button.setAttribute('aria-expanded', String(expanded));
+      setExpanded(button, !card.classList.contains('chart-expanded'));
       hideTip();
       renderCharts();
       card.scrollIntoView({ block: 'start' });

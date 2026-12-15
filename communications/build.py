@@ -109,17 +109,18 @@ def report():
     s.finish()
 
     y=s.page("04   /   Visual design","Four views for four judgments")
-    y=s.p(48,y,516,"The paired marks and the daily timeline answer the first two questions directly. A heatmap helps readers find recurring patterns before they inspect the spread of delays in detail.",11,17)+11
-    y=s.image(MEDIA/"ranking-plot.png",48,y,516,121)
-    y=s.p(48,y+7,516,"Figure 1. January airport rates. Blue circles mark late arrivals among completions. Rust diamonds mark disruptions among scheduled flights. Columns give exact rates.",9,13,MUTED)+14
+    y=s.image(MEDIA/"ranking-plot.png",48,y,516,107)
+    y=s.p(48,y+7,516,"Figure 1. January airport rates. Blue circles mark late arrivals among completions. Rust diamonds mark disruptions among scheduled flights. Columns give exact rates.",9,13,MUTED)+10
     y=s.table(48,y,[110,406],[
       ("View","Encoding, interaction and alternative considered"),
       ("Paired ranks","Paired positions show gaps that an ordinal table would hide. Three origins keep the NYC question fixed. Switch the grouping to compare reporting carriers using the same measures."),
       ("Timeline","A daily line preserves spikes a monthly average would hide. Brushing keeps the full year in view, and date fields offer the same filter by keyboard."),
       ("Month × hour","The calendar grid reveals recurring hours that 12 separate lines would make harder to scan. Six fixed bands distinguish rates, with four bands below 40%."),
       ("Delay distribution","Aligned A/B rows share signed-minute bins and a frequency scale. Separated end bins retain extreme delays. The median and P90 have different line styles and direct labels. A single mean would hide the tail."),
-    ],size=9.1,pad=5)
-    y=sub(s,y+16,"Reading without color","Blue and rust distinguish the two measures, with circles, diamonds and direct text providing redundant cues. Heatmap lightness increases with disruption rate. Diagonal hatching marks no flights, dotted gray marks excluded cells, and the table provides exact values.",10.5)
+    ],size=9.1,pad=4)
+    y=sub(s,y+11,"Why these colors","The heatmap uses a light-to-dark teal ramp for an ordered rate with no natural midpoint. Narrower bands below 40% make common values easier to separate, and fixed breaks preserve comparability across filters. Hatching marks no flights, dotted gray marks exclusions, and the table gives exact values. Ranking circles and diamonds distinguish measures independently of hue.",10.1)
+    y=s.image(MEDIA/"heatmap-plot.png",48,y-8,516,144)
+    s.p(48,y+5,516,"Figure 2. Across 2024, disruptions were 11.39% at 06:00 and 33.24% at 19:00. Traffic mix also varies by hour.",9,12,MUTED)
     s.finish()
 
     y=s.page("05   /   Implementation and verification","A local, reproducible system")
@@ -132,7 +133,7 @@ def report():
       ("Audit","communications/findings.py recomputes printed results from the bundled rows. The automated tests check event, data and numerical behavior. Each chart includes its underlying tabular values."),
     ],size=9.5,pad=7)
     y=sub(s,y+18,"Airport normalization","Each airport’s reference equals its full-year disruptions divided by its full-year scheduled flights under the chosen carrier, destination and hour. For a pooled day, FlightLens weights these airport-specific rates by that day’s selected airport flight counts. The normalized value is the observed daily rate minus this reference, in percentage points. Selecting a shorter date interval preserves the full-year reference.",10.6)
-    y=sub(s,y,"Verification","An independent check matched all eight retained fields against the original monthly archives. Nine Chromium workflows covered the January reversal, date brushing, airport baselines, pinned ORD cohorts, empty results, chart expansion and tooltip behavior. Independent SQL checked the displayed counts and rates.",10.3)
+    y=sub(s,y,"Verification","An independent check matched all eight retained fields against the original monthly archives. Ten Chromium workflows covered the January reversal, date brushing, airport baselines, pinned ORD cohorts, empty results, chart expansion, tooltip behavior and a full interface reset. Independent SQL checked the displayed counts and rates.",10.3)
     y=sub(s,y,"Reproduce the analysis","Extract the submission ZIP, open its root directory in a terminal, and run <b>python app.py</b>. Open <b>http://127.0.0.1:8050</b> in a modern browser. Run <b>python -m unittest discover -s tests</b> for the Python test suite. The README documents data regeneration and additional checks.",10.6)
     s.finish()
 
@@ -146,11 +147,8 @@ def report():
     j=A["jan"]["EWR"]
     y=sub(s,y+11,"What changed at Newark",f"Newark went from the lowest completed-flight late share to the highest recorded disruption share after {F(j['cancel'])} cancellations and {F(j['divert'])} diversions entered the numerator and denominator. Its observed ordering persisted after omitting January 16.",10.4)
     y=sub(s,y-4,"How uncertain are the gaps?",f"For EWR minus JFK, the 95% intervals were {LATE_RANGE} for completed-flight lateness and {JAN_RANGE} for disruption. All six pairwise intervals include zero. We resampled 20,000 matched three-day circular blocks. One- and seven-day blocks and a non-circular three-day check retain the conclusion. These intervals describe day-to-day variability around observed January totals.",10.1)
-    heat_bottom=s.image(MEDIA/"heatmap-plot.png",48,y,251,111)
-    tails_bottom=s.image(MEDIA/"distribution-plot.png",313,y,251,111)
-    y2=max(heat_bottom,tails_bottom)
-    s.p(48,y2+6,251,"Figure 2. Across 2024, disruptions rose from 11.39% at 06:00 to 33.24% at 19:00. Traffic mix also varies by hour.",8.8,12,MUTED)
-    s.p(313,y2+6,251,f"Figure 3. On ORD flights, Newark and LaGuardia had P90s of +64 and +52 minutes. Carrier mix differs. For United-reported flights alone, the P90s were +{A['ord_ua']['EWR']['p90']:.0f} and +{A['ord_ua']['LGA']['p90']:.0f} minutes.",8.8,12,MUTED)
+    y=s.image(MEDIA/"distribution-plot.png",48,y-5,516,164)
+    s.p(48,y+7,516,f"Figure 3. On ORD flights, Newark and LaGuardia had P90s of +64 and +52 minutes. Carrier mix differs. For United-reported flights alone, the P90s were +{A['ord_ua']['EWR']['p90']:.0f} and +{A['ord_ua']['LGA']['p90']:.0f} minutes.",9,12,MUTED)
     s.finish()
 
     y=s.page("07   /   Results and event attribution","What can explain a spike?")
@@ -169,7 +167,7 @@ def report():
     y=sub(s,y,"Evidence and uncertainty","The final catalogue aligns five separately documented FAA or Delta event windows with local flight dates. The original discovery order was not recorded. Days such as May 23 and August 9 had high disruption rates and remain unannotated. Flight-level attribution would require linked operational records.",10.9)
     y=sub(s,y,"Formative evaluation","Two course reviewers assessed the earlier demo. One found the views intuitive and asked how events were found. The other flagged the small January gap, dense layout and weak heatmap contrast. The revision gives event sources, a paired-day-block interval, larger chart views and details on demand. A first-time user study remains future work.",10.6)
     first,_,last=BENCH
-    y=sub(s,y,"Performance","Chromium displayed the dashboard in 0.42 seconds locally. Nine airport changes took a median 50 ms, and automated desktop and mobile axe checks reported zero violations in the tested states. The aggregation kernel took "+f"{first['median_ms']:.1f} ms median ({first['p95_ms']:.1f} ms p95) at {F(first['flights'])} rows and {last['median_ms']:.1f} ms ({last['p95_ms']:.1f} ms p95) at {F(last['flights'])} repeated rows. The stress test excludes loading and rendering.",10.6)
+    y=sub(s,y,"Performance","Chromium displayed the dashboard in 0.42 seconds locally. Nine airport changes took a median 50 ms, and automated desktop and mobile axe checks reported zero violations in the tested states. The aggregation kernel took "+f"{first['median_ms']:.1f} ms median ({first['p95_ms']:.1f} ms p95) at {F(first['flights'])} rows and {last['median_ms']:.1f} ms ({last['p95_ms']:.1f} ms p95) at {F(last['flights'])} repeated rows. The stress test calls aggregation on parsed, fixed-cardinality arrays. It excludes gzip decompression, CSV parsing and SVG rendering.",10.6)
     y=sub(s,y,"Conclusion","In January the observed ordering changed with the denominator. The paired-day intervals show how uncertain both measures were as indicators of persistent airport differences. On the Chicago route, both Newark and LaGuardia had early medians, and Newark had the longer upper delay tail.",10.9)
     s.finish()
 
@@ -256,7 +254,7 @@ def slides():
     s.p(48,143,845,"Two denominators, one set of flights. The observed January ordering changes when cancellations and diversions count. Both Newark–JFK intervals cross zero.",29,41,INK,"Serif")
     s.line(48,312,912,312)
     s.p(48,326,849,"Airport-specific baselines put daily spikes in context. Linked evidence and pinned delay tails let readers see what happened and how much the same trip could vary.",20,30,INK)
-    s.p(48,424,865,f"Median aggregation time was {BENCH[0]['median_ms']:.1f} ms at 415K rows and {BENCH[-1]['median_ms']:.1f} ms at 1.66M repeated rows.",15,21,MUTED)
+    s.p(48,424,865,f"Aggregation only · {BENCH[0]['median_ms']:.1f} ms at 415K rows and {BENCH[-1]['median_ms']:.1f} ms at 1.66M repeated, parsed rows.",15,21,MUTED)
     s.p(48,470,850,link("Open the live dashboard",LIVE)+"  /  Run locally with python app.py",14,20,MUTED)
     s.slidefinish();s.save()
 

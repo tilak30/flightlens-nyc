@@ -11,7 +11,7 @@ python tests/check_raw_archives.py --cache /path/to/bts-archives
 
 The reviewed release contains 414,759 reported domestic departures from the three airports. A separate multiset comparison against the 12 source ZIPs reproduced all eight analysis fields and preserved duplicate-looking rows. Using the independently published BTS `ArrDel15` flag reproduced the late/on-time split derived from signed minutes. The packaged manifest records the source versions.
 
-With Node 22.12 or later, run the browser calculation tests directly. Their small artificial fixtures exercise cases with an unknown outcome or no eligible completions. These cases need a fixture because all 2024 records in the shipped extract have known outcomes.
+With Node 18 or later, run the browser calculation tests directly. Their small artificial fixtures exercise cases with an unknown outcome or no eligible completions. These cases need a fixture because all 2024 records in the shipped extract have known outcomes.
 
 ```sh
 node --test tests/metrics.test.mjs
@@ -40,8 +40,9 @@ python tests/check_dashboard.py
 | Hover and leave the July 18:00 cell | Exactly one tooltip appears and clears when the pointer leaves. |
 | Expand and collapse charts with an active selection | Destination, dates and airport-baseline mode persist. |
 | Compare recorded and airport-adjusted peak days for February flights to Charlotte | Switching modes moves the highlighted day from February 17 (17/28, 60.7% disrupted) to February 13 (20/33, 60.6% disrupted, +38.2 percentage points above its airport-weighted reference). The independent aggregate selects the same two days. |
+| Expand charts and reset after opening disclosures | In the desktop grid, each expanded chart and its adjacent chart fill their rows in reading order. Reset closes filters, methods and data tables, collapses charts and restores the full year. |
 
-The independent run passed all nine workflows and recorded no page-level JavaScript exceptions. The automated suite tests a fixed dataset and specified paths; general user learnability requires observations from participants.
+The independent run passed all ten workflows and recorded no page-level JavaScript exceptions. The automated suite tests a fixed dataset and specified paths; general user learnability requires observations from participants.
 
 An additional clean-directory startup check copied only the application, UI assets and bundled data. The Python server started with third-party package loading disabled (`python -I -S app.py`) from outside that directory. Chromium loaded the 414,759 records and all four charts while its network policy allowed only the local server.
 

@@ -36,7 +36,7 @@
 
 ## 3:28–4:23 · Pin two cohorts for Chicago
 
-**On screen.** Reset. Set **Destination → ORD** and **Airport → EWR**. In the delay distribution click **Pin current as A**. Change **Airport → LGA**, keeping ORD, and click **Pin current as B**. Point to both P90 labels.
+**On screen.** Reset. Open **Filter flights**. Set **Destination → ORD** and **Airport → EWR**. In the delay distribution click **Pin current as A**. Change **Airport → LGA**, keeping ORD, and click **Pin current as B**. Point to both P90 labels.
 
 > Finally, I’ll compare completed flights to Chicago O’Hare. I’ll pin Newark as A and LaGuardia as B. Both median arrivals were early. At the ninetieth percentile, Newark was 64 minutes late and LaGuardia was 52 minutes late. For Newark, about nine in ten eligible arrivals were no more than 64 minutes late. These groups include different schedules and carrier mixes, so I read this as a comparison of what travelers experienced on the route.
 
@@ -45,3 +45,16 @@
 **On screen.** Leave the two distributions visible. Stop after the last line.
 
 > FlightLens makes three things visible together: which flights count, how unusual a day was for its airport, and how severe the delay could be for flights that arrived. The same filters, counts and source links let a reader reproduce each finding. Thank you.
+
+## Before recording
+
+- Rehearse the clicks once with a timer. If you are behind at 3:30, skip hovering on the heatmap and go directly to the ORD pins.
+- In the recording, pause briefly when the January intervals, the August baseline, and the two P90 values are visible.
+- If the live site is slow, use the same dashboard locally with `python app.py`. Start recording after the totals have loaded.
+
+## Questions you may get after the demo
+
+- **Why a date-block interval?** Flights on the same day share operational conditions. I resampled matched days in short blocks and checked alternate block choices. Both Newark–JFK intervals cross zero.
+- **Why three airports?** Those are the origins in the traveler’s NYC-area comparison. Grouping by reporting carrier adds detail while keeping the same geography.
+- **Did weather cause this particular cancellation?** The cancellation code gives a broad category. Attributing a particular departure to a specific traffic restriction would require operational records that link them.
+- **What does the performance number measure?** It measures aggregation after parsing, with the same airport and carrier counts at larger row counts. Browser rendering and network loading were outside that measurement.

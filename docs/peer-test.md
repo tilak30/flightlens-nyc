@@ -1,6 +1,6 @@
 # FlightLens peer test
 
-Use the shipped dashboard with two people who have not seen the project. Give each person the three tasks below, in order, starting from Reset. Ask them to think aloud. Record their first answer and the number of hints before discussing the result. Let them skip any task. Results from the earlier bridge dashboard belong to that project.
+Use the shipped dashboard with two or three people who have not seen the project. Allow about 10–12 minutes per person. Give each person the three tasks below, in order, starting from Reset. Ask them to think aloud. Record their first answer and the number of hints before discussing the result. Let them skip any task. Start a timer for each task if you want to report duration. Read each prompt without explaining which controls to use.
 
 ## Tasks for the participant
 
@@ -20,6 +20,9 @@ For each participant use an anonymous identifier. Keep personal information out 
 | P2 / 1 | | | | | |
 | P2 / 2 | | | | | |
 | P2 / 3 | | | | | |
+| P3 / 1 | | | | | |
+| P3 / 2 | | | | | |
+| P3 / 3 | | | | | |
 
 ## Evaluating the answers
 
@@ -27,3 +30,7 @@ For each participant use an anonymous identifier. Keep personal information out 
 - At Newark on August 8, 204 of 347 departures were disrupted (58.79%). Its full-year reference is 31,562 of 128,979 (24.47%). The difference is +34.32 percentage points. The FAA reported a Newark arrival-flow restriction due to low cloud ceilings. Linking it to a particular outbound flight would require additional operational evidence.
 - For ORD, Newark has P90 +64 minutes (5,942 eligible flights) and LaGuardia +52 minutes (10,697). Approximately 90% of eligible Newark arrivals at ORD were no more than 64 minutes late. The percentile excludes canceled, diverted and unknown-delay records.
 - Have each participant suggest one change. Record the observation, resulting design decision, and how a repeat test verified the change. Record a duration only if you actually timed the task.
+
+## Report the results
+
+For each task, report the number who completed it without hints, the number who needed help, and one observation that informed a design decision. With a small convenience sample, give counts and observed behavior. Summarize the results without recording names or contact information. If a change is made afterward, describe which version each person tested.
