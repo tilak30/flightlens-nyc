@@ -15,7 +15,7 @@ These observations are from two course reviewers who saw the earlier demo. A [fi
 
 ## Peer feedback
 
-One peer tried the three tasks and gave an overall usability rating of **4/5**. The feedback was self-reported. The peer did not supply task times, hint counts or a scored completion sheet.
+One peer tried the three tasks and shared written, self-reported feedback. The account describes what helped and where the peer needed more explanation.
 
 | Task | What the peer reported | Change in response |
 | --- | --- | --- |
