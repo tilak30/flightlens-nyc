@@ -15,15 +15,15 @@ These observations are from two course reviewers who saw the earlier demo. A [fi
 
 ## Peer feedback
 
-One peer tried the three tasks and shared written, self-reported feedback. The account describes what helped and where the peer needed more explanation.
+Two peers each tried the three dashboard tasks and submitted written feedback. The observations below are anonymized and self-reported.
 
-| Task | What the peer reported | Change in response |
+| Task | Peer 1 | Peer 2 |
 | --- | --- | --- |
-| Compare January airport rankings | Explore January and the outcome table helped explain why Newark ranked differently under the two measures. The peer correctly distinguished how each measure handles cancellations. | The filter summary now labels and emphasizes the active selection. |
-| Investigate Newark on August 8 | The peer compared the day with Newark’s annual reference and distinguished event context from flight-level attribution. They wanted the three figures easier to read on hover. | The tooltip now labels and separates the observed rate, full-year reference and difference. |
-| Inspect Chicago O’Hare delay tails | Pinning made the comparison useful. The peer initially found P90 unclear and suggested making the eligible-flight counts more prominent. | The card gives step-by-step pinning instructions. The readout emphasizes eligible completions and defines P90 in plain language. |
+| Compare January airport rankings | Explore January and the outcome table helped explain why Newark’s rank depends on which outcomes count. The peer correctly distinguished how each measure handles cancellations. | Identified JFK as highest for completed-flight lateness and Newark as highest for recorded disruptions. Used the Newark counts to explain the two denominators. |
+| Investigate Newark on August 8 | Compared the day with Newark’s annual reference, distinguished event context from flight-level attribution, and asked to see all three figures together on hover. | Read 204 of 347 departures as disrupted (58.8%), about 34.3 percentage points above the annual reference. Explained that the low-ceiling advisory documented an inbound ground-delay program and could not identify the cause of individual departure outcomes. |
+| Inspect Chicago O’Hare delay tails | Found pinning useful, asked for a plain-language P90 explanation and wanted the eligible-flight counts to be more prominent. | Used the pins and filters to compare Newark (+64 minutes, 5,942 eligible arrivals) with LaGuardia (+52 minutes, 10,697). Identified Newark’s longer delay tail and suggested a larger heatmap for easier reading. |
 
-This is one formative observation. The revised interface has not been retested with participants. The [peer protocol](peer-test.md) includes prompts and an observation sheet for follow-up.
+Peer 1’s suggestions informed the active-filter styling, the labeled timeline tooltip, and the eligible-flight counts and P90 explanation beside the pinned cohorts. Peer 2 found the filters and pins useful. The heatmap’s existing **Expand** control provides a wider view. The two responses offer qualitative observations on the three tasks. The [peer protocol](peer-test.md) gives the task prompts and answer key.
 
 ## Performance at three flight counts
 

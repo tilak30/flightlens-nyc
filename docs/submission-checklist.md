@@ -42,4 +42,4 @@ Run `python -m unittest discover -s tests -v`, `node --test tests/metrics.test.m
 
 The [evaluation record](evaluation.md) documents two rounds of course feedback, accessibility checks, and a reproducible benchmark at three input sizes.
 
-The 31-day January series limits inference about airport reliability in other periods. The accessibility audit covers automated checks in the tested desktop and mobile states. One peer gave formative feedback across the three tasks. The revised interface awaits participant retesting.
+The 31-day January series limits inference about airport reliability in other periods. The accessibility audit covers automated checks in the tested desktop and mobile states. Two peers gave written, qualitative feedback across the three tasks.
