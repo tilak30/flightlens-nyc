@@ -7,8 +7,8 @@ Final Project · December 17, 2026
 
 - [ ] Upload the final report PDF. Its cover carries the course, section, instructor, project title, student name, and date. Update the date if submitting on a different day.
 - [ ] Upload the revised ZIP with the dashboard, complete reduced data, requirements, tests, and README. Extract it and run `python app.py` from the project folder. Open the localhost address in the README. Internet access is only necessary for opening external evidence links.
-- [ ] Upload the 10-slide presentation PDF. Include a demo video if required by the instructor’s later instructions.
-- [ ] If including a recording, use one 2–5 minute demo of the final FlightLens build. The report and slides show the Newark vs LaGuardia comparison for ORD.
+- [ ] Upload the 10-slide presentation PDF.
+- [ ] Upload the final recorded demo as a separate video, following the instructor’s five-minute limit. Play back the uploaded file and check that the narration and dashboard are clear. The report and slides show the Newark vs LaGuardia comparison for ORD.
 - [ ] Include the [public GitHub Pages URL](https://tilak30.github.io/flightlens-nyc/). The ZIP also works offline.
 
 ## Reviewer requests

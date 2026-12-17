@@ -1,60 +1,61 @@
-# FlightLens live dashboard demo
+# FlightLens final demo walkthrough
 
-**Target recording length: 4 minutes 50 seconds.** Start with the dashboard already loaded at 100% browser zoom. Use the widescreen layout if available. Read the quoted lines aloud and follow the on-screen instructions silently.
+**Target roughly five minutes, including clicks.** Open FlightLens before you start recording and wait for the totals to load. Read the quoted text aloud. The on-screen cues are for you.
 
 [Open FlightLens](https://tilak30.github.io/flightlens-nyc/)
 
-## 0:00–0:37 · The question and the two rates
+## 0:00–0:40 · Start with the travel question
 
-**On screen.** Start at the top. Point to the two rate cards and the scheduled-departure count.
+**On screen** Start on the full-year dashboard. Point to the flight count and then the two rate cards.
 
-> Hi, I’m Tilak Bhansali. This is FlightLens. I used more than 414,000 reported domestic departures from JFK, LaGuardia and Newark in 2024 to ask what makes an airport look reliable. The blue rate asks how often a completed flight arrived at least fifteen minutes late. The rust rate asks how often any scheduled flight was late, cancelled or diverted. A cancellation enters the second rate, because the traveler was still scheduled to fly. These are two different questions about the same flights.
+> Hi, I’m Tilak Bhansali. If one airport has fewer late arrivals but cancels more flights, which one would you rather fly from? I built FlightLens to explore that question using 414,759 scheduled domestic departures from Newark, JFK, and LaGuardia in 2024. The data come from the U.S. Bureau of Transportation Statistics.
+>
+> The blue rate asks how many completed flights arrived at least 15 minutes late. The rust rate asks how many scheduled flights were late, canceled, or diverted. That second rate still counts your flight if it never took off.
 
-## 0:37–1:29 · The January comparison
+## 0:40–1:27 · Show where the ranking changes
 
-**On screen.** Click **Explore January**. Point to Newark’s circle and diamond and the interval below the chart. Open **Ranking and outcome counts** briefly. Use **Group by → Carrier** to show the breakdown, then leave it for the reset.
+**On screen** Click **Explore January**. Point to Newark’s blue circle and rust diamond. Open **Ranking and outcome counts**, then point to the intervals below the chart. Briefly switch **Group by → Reporting carrier**.
 
-> In January, Newark had the lowest late share among completed flights, at 20.38 percent. Its disruption share was 26.12 percent, narrowly the highest of the three. The exact counts show what changed: 706 cancellations and 28 diversions enter the scheduled-flight measure. The ordering changed in the records. Both Newark–JFK intervals cross zero, so I’d be cautious about expecting that ordering to repeat. I can also group by reporting carrier under the same filters. That gives me a more detailed comparison while keeping the question about New York.
+> In January, Newark had the lowest late-arrival rate, about 20 percent, and the highest disruption rate, about 26 percent. The table shows 706 cancellations and 28 diversions at Newark.
+>
+> The disruption gap with JFK was only 0.40 percentage points. I resampled blocks of dates because flights share operating conditions. Both Newark–JFK intervals include zero, so I’d be careful about expecting the ranking to repeat. The same comparison works by reporting carrier.
 
-## 1:29–2:18 · Normalize a spike
+## 1:27–2:15 · Compare Newark with its own baseline
 
-**On screen.** Click **Reset dashboard**. Open **Filter flights**, select **EWR**, and set both dates to **August 3, 2024**. In the timeline’s **Show** menu, choose **Difference from airport baseline (pp)**. Point to zero and the August 3 readout.
+**On screen** Click **Reset dashboard**. Open **Filter flights**. Choose **Airport → EWR** and set both dates to **August 3, 2024**. Under the timeline’s **Show** menu, choose **Difference from airport baseline (pp)**. Point to the zero line and the readout.
 
-> Now I’ll compare Newark with itself. On August third, 183 of its 305 scheduled departures recorded a disruption. That’s 60 percent. Newark’s full-year reference was 24.47 percent, so the day was 35.53 percentage points above its own baseline. Zero is Newark’s reference under these filters. That answers how unusual the day was for this airport. To test the effect of runway capacity, I’d need runway configuration and traffic data as well.
+> My professor asked how I’d account for airports having different usual disruption rates. Here I’m comparing Newark with itself. On August third, 183 of 305 scheduled departures were disrupted. That’s 60 percent against Newark’s full-year reference of 24.47 percent, or about 35 and a half percentage points higher.
+>
+> The zero line is Newark’s usual rate under the selected carrier, destination, and hour filters. The reference still uses the full year when I narrow the date range. To estimate a runway effect, I’d need data on runway configuration and traffic.
 
-## 2:18–3:08 · Open the event evidence
+## 2:15–3:02 · Follow a spike to its source
 
-**On screen.** Use the event selector under **Evidence** and choose **Jan 16 · Snow and ice at Newark and LaGuardia**. Point to the event dates, cancellation counts, and FAA link. Keep the dashboard visible.
+**On screen** Click the **January 16 event marker** on the timeline and point to the FAA source and cancellation counts. If the marker is hard to select, use **Evidence → Event window → Jan 16 · Snow and ice at Newark and LaGuardia**.
 
-> I use the event markers to find the source behind a spike. On January sixteenth, the FAA documented snow and ice restrictions on arrivals into Newark and LaGuardia. FlightLens shows departures from those airports. Carriers coded 179 of 223 outbound cancellations as weather-related. Those records give me evidence about the event and about the cancellations. Connecting one departure to an inbound restriction would take a record that links the two. The events are five documented examples. Other large spikes remain open questions.
+> The other question was what caused these spikes. This January marker opens an FAA advisory documenting snow and ice restrictions on arrivals into Newark and LaGuardia. In the departure records, carriers marked 179 of 223 cancellations at those airports as weather-related.
+>
+> That gives us evidence about the event and the cancellations. To connect a specific departure to the FAA restriction, I’d need operational records that link them. The markers cover five documented examples. Other spikes still need investigation.
 
-## 3:08–3:28 · Show the heatmap
+## 3:02–3:25 · Read a heatmap cell
 
-**On screen.** Reset. Scroll to **Which departure hours stand out?** Hover over a dark evening cell. Point to the six ranges, then use the reset in the next step.
+**On screen** Reset. Scroll to **Which departure hours stand out?** Hover over **July at 18:00** and point to the tooltip.
 
-> Here I can scan months and scheduled hours together. Darker cells mean more disruption. Hatching marks hours with zero flights. Hovering or opening the table gives me the exact count behind the color.
+> I can also look for patterns by month and departure hour. Darker cells mean higher disruption rates. Here, 1,121 of 2,086 scheduled departures were disrupted. The tooltip gives me the count behind the color, and the scale stays fixed when I change filters.
 
-## 3:28–4:23 · Pin two cohorts for Chicago
+## 3:25–4:20 · Compare the Chicago delay tails
 
-**On screen.** Reset. Open **Filter flights**. Set **Destination → ORD** and **Airport → EWR**. In the delay distribution click **Pin current as A**. Change **Airport → LGA**, keeping ORD, and click **Pin current as B**. Point to both P90 labels.
+**On screen** Reset. Open **Filter flights**. Set **Destination → ORD** and **Airport → EWR**. Click **Pin current as A**. Switch the airport to **LGA**, keep ORD, and click **Pin current as B**. Point to the two P90 labels and the eligible-flight counts.
 
-> Finally, I’ll compare completed flights to Chicago O’Hare. I’ll pin Newark as A and LaGuardia as B. Both median arrivals were early. At the ninetieth percentile, Newark was 64 minutes late and LaGuardia was 52 minutes late. For Newark, about nine in ten eligible arrivals were no more than 64 minutes late. These groups include different schedules and carrier mixes, so I read this as a comparison of what travelers experienced on the route.
+> Finally, I’m holding the destination fixed. Newark and LaGuardia both had early median arrivals into Chicago O’Hare. But follow the dashed lines. Newark’s 90th percentile was 64 minutes late, compared with 52 minutes for LaGuardia. For Newark, about nine in ten eligible arrivals were no more than 64 minutes late.
+>
+> Both distributions use the same delay bins and percentage scale. The counts are still visible, so you can see how many eligible flights are behind each comparison.
 
-## 4:23–4:50 · Close
+## 4:20–4:50 · Close on what changed
 
-**On screen.** Leave the two distributions visible. Stop after the last line.
+**On screen** Leave the two pinned distributions visible.
 
-> FlightLens makes three things visible together: which flights count, how unusual a day was for its airport, and how severe the delay could be for flights that arrived. The same filters, counts and source links let a reader reproduce each finding. Thank you.
+> A peer who tried the dashboard helped me spot where the numbers needed more explanation. I made the baseline tooltip easier to read and moved the eligible-flight counts and plain-language P90 explanation closer to the comparison. The takeaway is that an airport can look better or worse depending on which flights you count and how far into the delay distribution you look. Thanks for watching.
 
-## Before recording
+## Timing check
 
-- Rehearse the clicks once with a timer. If you are behind at 3:30, skip hovering on the heatmap and go directly to the ORD pins.
-- In the recording, pause briefly when the January intervals, the August baseline, and the two P90 values are visible.
-- If the live site is slow, use the same dashboard locally with `python app.py`. Start recording after the totals have loaded.
-
-## Questions you may get after the demo
-
-- **Why a date-block interval?** Flights on the same day share operational conditions. I resampled matched days in short blocks and checked alternate block choices. Both Newark–JFK intervals cross zero.
-- **Why three airports?** Those are the origins in the traveler’s NYC-area comparison. Grouping by reporting carrier adds detail while keeping the same geography.
-- **Did weather cause this particular cancellation?** The cancellation code gives a broad category. Attributing a particular departure to a specific traffic restriction would require operational records that link them.
-- **What does the performance number measure?** It measures aggregation after parsing, with the same airport and carrier counts at larger row counts. Browser rendering and network loading were outside that measurement.
+The timestamps are pacing cues. Do one timed run with the clicks. If you’re over five minutes, skip the reporting-carrier switch and read only the first two sentences of the heatmap section. If the live site is slow, run `python app.py` from the extracted project and open the local dashboard before recording.
