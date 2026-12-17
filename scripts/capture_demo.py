@@ -128,7 +128,7 @@ def screenshot_workflow(page: Page, output: Path) -> None:
     plot = page.locator('#time-chart svg rect[style*="crosshair"]').bounding_box()
     day_offset = (date(2024, 8, 3) - date(2024, 1, 1)).days
     page.mouse.move(plot["x"] + plot["width"] * day_offset / 365,
-                    plot["y"] + plot["height"] * 0.34)
+                    plot["y"] + plot["height"] * 0.85)
     tip = page.locator("#tooltip")
     tip.wait_for(state="visible")
     tooltip_lines = tip.inner_text().splitlines()
