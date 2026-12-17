@@ -113,10 +113,9 @@ function renderCohorts() {
       b = el('b', s.key + ' · ' + s.name + ' ');
     p.append(
       b,
+      el('strong', fmt(s.hist.n) + ' eligible completions', 'cohort-count'),
       document.createTextNode(
-        ' · n = ' +
-          fmt(s.hist.n) +
-          ' · Median ' +
+        ' · Median ' +
           signed(s.hist.median) +
           ' min · P90 ' +
           signed(s.hist.p90) +
@@ -125,6 +124,7 @@ function renderCohorts() {
     );
     box.append(p);
   }
+  box.append(el('p', 'P90 is the arrival delay that about 9 in 10 eligible flights stayed at or below.', 'chart-note'));
   box.append(el('p', 'Solid = median · dashed = P90 · dotted = zero. Outer bars pool all delays below −60 or at least +180 minutes.', 'chart-note'));
   if (pins.A && pins.B) {
     const a = pins.A.hist.p90, b = pins.B.hist.p90;
@@ -210,7 +210,7 @@ function renderCharts() {
     readout.textContent = 'No scheduled flights in the selected dates.';
   }
   $('timeline-note').textContent =
-    (relative ? 'Zero marks the airport baseline. ' : '') +
+    (relative ? 'Zero marks the full-year airport reference under the current carrier, destination and hour filters. ' : '') +
     'Drag to filter dates. Select an event marker or window label to inspect its source and filters.';
   heatChart(result.heat, f, (m, h) => {
     $('hour').value = String(h);
@@ -409,7 +409,9 @@ function refresh() {
   const c = result.total;
   const fullOverview = !f.origin && !f.carrier && !f.dest && f.hour === '' &&
     f.start === ISO[0] && f.end === ISO.at(-1);
-  $('filter-context').textContent = (fullOverview ? 'Full-year overview · ' : '') + name(f);
+  const context = $('filter-context');
+  context.classList.toggle('active-filters', !fullOverview);
+  context.textContent = (fullOverview ? 'Full-year overview · ' : 'Active filters · ') + name(f);
   $('total').textContent = fmt(c.n);
   $('interval').textContent = interval(f.start, f.end) + ' · 2024';
   $('late').textContent = pct(lateRate(c));

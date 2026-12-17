@@ -131,7 +131,12 @@ def screenshot_workflow(page: Page, output: Path) -> None:
                     plot["y"] + plot["height"] * 0.34)
     tip = page.locator("#tooltip")
     tip.wait_for(state="visible")
-    assert "+35.5 pp" in tip.inner_text(), tip.inner_text()
+    tooltip_lines = tip.inner_text().splitlines()
+    assert tooltip_lines[1:] == [
+        "Observed disruption 60.0%",
+        "Full-year reference 24.5%",
+        "Difference +35.5 pp",
+    ], tooltip_lines
     assert "+35.5 pp" in page.locator("#timeline-readout").inner_text()
     page.mouse.move(1, 1)
     tip.wait_for(state="hidden")

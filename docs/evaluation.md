@@ -13,6 +13,18 @@ The abstract review asked whether spikes could be attributed to specific events 
 
 These observations are from two course reviewers who saw the earlier demo. A [first-time user protocol](peer-test.md) is included for follow-up. Browser regression and automated accessibility checks are documented in the [verification record](review.md).
 
+## Peer feedback
+
+One peer tried the three tasks and gave an overall usability rating of **4/5**. The feedback was self-reported. The peer did not supply task times, hint counts or a scored completion sheet.
+
+| Task | What the peer reported | Change in response |
+| --- | --- | --- |
+| Compare January airport rankings | Explore January and the outcome table helped explain why Newark ranked differently under the two measures. The peer correctly distinguished how each measure handles cancellations. | The filter summary now labels and emphasizes the active selection. |
+| Investigate Newark on August 8 | The peer compared the day with Newark’s annual reference and distinguished event context from flight-level attribution. They wanted the three figures easier to read on hover. | The tooltip now labels and separates the observed rate, full-year reference and difference. |
+| Inspect Chicago O’Hare delay tails | Pinning made the comparison useful. The peer initially found P90 unclear and suggested making the eligible-flight counts more prominent. | The card gives step-by-step pinning instructions. The readout emphasizes eligible completions and defines P90 in plain language. |
+
+This is one formative observation. The revised interface has not been retested with participants. The [peer protocol](peer-test.md) includes prompts and an observation sheet for follow-up.
+
 ## Performance at three flight counts
 
 | Flights | Input | Airport median / p95 | Reporting carrier median / p95 |

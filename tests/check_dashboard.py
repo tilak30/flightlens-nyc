@@ -130,6 +130,10 @@ def check(page, database):
     lga = measures(database, "origin='LGA' AND dest='ORD'")
     verify_summary(page, lga)
     page.click("#pinB")
+    assert page.locator("#filter-context.active-filters").inner_text().startswith("Active filters")
+    assert "9 in 10 eligible flights" in page.locator("#cohorts").inner_text()
+    assert "5,942 eligible completions" in page.locator("#cohorts").inner_text()
+    assert "10,697 eligible completions" in page.locator("#cohorts").inner_text()
     pins = page.locator("#cohorts").inner_text()
     for airport, expected in (("EWR", ewr), ("LGA", lga)):
         info = next(p for p in pins.splitlines() if airport in p)

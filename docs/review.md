@@ -48,4 +48,4 @@ An additional clean-directory startup check copied only the application, UI asse
 
 ## Human evaluation
 
-The [peer protocol](peer-test.md) includes three repeatable tasks, answer keys and an observation sheet. It is ready to administer. See the [browser review](usability.md) for measured timings, viewport checks and automated accessibility results.
+The [peer protocol](peer-test.md) includes three repeatable tasks, answer keys and an observation sheet. The [evaluation](evaluation.md#peer-feedback) records one peer’s self-reported feedback and resulting interface changes. See the [browser review](usability.md) for measured timings, viewport checks and automated accessibility results.

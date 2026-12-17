@@ -58,7 +58,7 @@ function tip(e, msg) {
   const box = t.getBoundingClientRect();
   t.style.left = Math.max(3, Math.min(innerWidth - box.width - 5, e.clientX + 12)) + 'px';
   t.style.top =
-    (e.clientY + box.height + 15 < innerHeight ? e.clientY + 12 : e.clientY - box.height - 10) +
+    Math.max(3, e.clientY + box.height + 15 < innerHeight ? e.clientY + 12 : e.clientY - box.height - 10) +
     'px';
 }
 function tooltip(node, msg) {
@@ -302,15 +302,12 @@ export function timeChart(result, mode, events, peak, selectDates) {
     hoverLine.setAttribute('visibility', 'visible');
     tip(
       e,
-      dayLabel(ISO[i]) +
-        ' · ' +
-        fmt(d.n) +
-        ' scheduled · ' +
-        pct(recordedRate(d)) +
-        ' disrupted · baseline ' +
-        pct(d.expected) +
-        ' · ' +
-        pp(d.delta)
+      [
+        dayLabel(ISO[i]) + ' · ' + fmt(d.n) + ' scheduled',
+        'Observed disruption ' + pct(recordedRate(d)),
+        'Full-year reference ' + pct(d.expected),
+        'Difference ' + pp(d.delta),
+      ].join('\n')
     );
   });
   interactions.addEventListener('pointerup', (e) => {
